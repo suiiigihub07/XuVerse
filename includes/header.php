@@ -106,6 +106,9 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 <meta name="xuverse-revision" content="<?= e(xuverse_checkout_revision()) ?>">
 <meta name="theme-color" content="<?= $isAdminPage ? '#090909' : '#08090d' ?>">
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
+<?php if (!$isAdminPage): ?>
+<link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?> — Writing" href="<?= e(xuverse_url('feed.xml')) ?>">
+<?php endif; ?>
 
 <meta property="og:type" content="<?= e($pageType) ?>">
 <meta property="og:site_name" content="<?= e($siteTitle) ?>">

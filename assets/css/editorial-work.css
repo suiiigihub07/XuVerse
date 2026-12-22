@@ -610,7 +610,27 @@
     .xw-media-header .media-categories a::after { transition: none; }
 }
 
+/* Reading progress: scroll-driven where supported, absent elsewhere (no JavaScript). */
+.xw-read-progress { display: none; }
+@supports (animation-timeline: scroll()) {
+    .xw-read-progress {
+        display: block;
+        position: fixed;
+        inset: 0 0 auto;
+        z-index: 1001;
+        height: 3px;
+        background: var(--xu-link-accent, #ff4f9a);
+        transform-origin: 0 50%;
+        transform: scaleX(0);
+        animation: xw-read-progress linear both;
+        animation-timeline: scroll(root block);
+        pointer-events: none;
+    }
+    @keyframes xw-read-progress { to { transform: scaleX(1); } }
+}
+
 @media print {
+    .xw-read-progress { display: none !important; }
     .xw-shell {
         --xw-text: #161820;
         --xw-muted: #3d424d;

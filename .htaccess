@@ -32,6 +32,7 @@ RewriteRule ^(projects|articles|resume|media|contact|now|login)\.php$ /%1%2 [R=3
 
 RewriteRule ^robots\.txt$ robots.php [L]
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
+RewriteRule ^feed\.xml$ feed.php [L]
 RewriteRule ^release\.json$ revision.php [L]
 
 RewriteRule ^about/?$ about.php [L]

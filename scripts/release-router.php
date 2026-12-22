@@ -29,7 +29,7 @@ if ($path==='release.json') {
     header('Content-Type: application/json'); header('Cache-Control: no-store');
     echo json_encode(['revision'=>$release,'content_sha256'=>json_decode(file_get_contents($root.'/content/manifest.json'),true)['content_sha256'] ?? null]); exit;
 }
-$routes=[''=>'index.php','about'=>'about.php','projects'=>'projects.php','articles'=>'articles.php','media'=>'media.php','resume'=>'resume.php','resume/download'=>'resume-download.php','contact'=>'contact.php','now'=>'now.php','login'=>'login.php','robots.txt'=>'robots.php','sitemap.xml'=>'sitemap.php'];
+$routes=[''=>'index.php','about'=>'about.php','projects'=>'projects.php','articles'=>'articles.php','media'=>'media.php','resume'=>'resume.php','resume/download'=>'resume-download.php','contact'=>'contact.php','now'=>'now.php','login'=>'login.php','robots.txt'=>'robots.php','sitemap.xml'=>'sitemap.php','feed.xml'=>'feed.php'];
 $normalized=rtrim($path,'/'); $script=$routes[$normalized] ?? null;
 if (in_array($path,['index.php','about.php','projects.php','articles.php','media.php','resume.php','contact.php','now.php','login.php'],true)) {
     $pretty=$path==='index.php'?'':substr($path,0,-4);
