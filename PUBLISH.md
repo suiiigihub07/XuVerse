@@ -25,6 +25,10 @@ Code, public content and public assets are staged in hidden `.xuverse-releases/<
 
 Before the first routing installation, Publish privately backs up the host's configuration, routing and uploads. Database migrations are unnecessary for this architecture. The complete local database/upload/code backup is outside the web root. `output/`, the handoff, audit records, SQL exports, private configuration and backups are excluded from release and denied HTTP access.
 
+When `scripts/release-router.php` changes, Publish updates the router on the host after the release files are verified and before the pointer switches. It replaces an active router only if that file exactly matches a version committed in this repository, uploads and reads back the new file first, and restores the earlier one if the final check fails. Any other file is left unchanged and Publish stops before uploading the release, reporting its SHA-256. A private copy is kept in the `~/.codex/private-backups/` folder that Publish prints. Compare that copy with `scripts/release-router.php` before deciding what to do. Rollback does not change the router, so router changes must keep working with retained releases.
+
+Run the router checks with `python -m unittest discover -s scripts -p "test_*.py"`. They do not contact GitHub or the host.
+
 ## Rollback and failure drill
 
 Run `python scripts/publish.py --rollback <previous-full-commit-SHA>`. It verifies every retained release file and then atomically switches the pointer. It changes no MySQL records, runtime uploads or account settings. Verify the browser and `release.json` after rollback.
