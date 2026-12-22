@@ -16,9 +16,9 @@ function free_port() {
     return $port;
 }
 
-function fetch($url, $cookie = '') {
+function fetch($url, $cookie = '', $method = 'GET') {
     $started = microtime(true);
-    $context = stream_context_create(['http' => ['ignore_errors' => true, 'follow_location' => 0, 'timeout' => 15,
+    $context = stream_context_create(['http' => ['method' => $method, 'ignore_errors' => true, 'follow_location' => 0, 'timeout' => 15,
         'header' => $cookie === '' ? '' : 'Cookie: ' . $cookie]]);
     $body = @file_get_contents($url, false, $context);
     $status = preg_match('#^HTTP/\S+ (\d{3})#', $http_response_header[0] ?? '', $match) ? (int)$match[1] : 0;
@@ -39,11 +39,19 @@ $cookie = 'PHPSESSID=outageadmin';
 
 $pages = ['index.php', 'about.php', 'projects.php', 'articles.php', 'media.php', 'contact.php', 'resume.php'];
 foreach (['articles' => 'article.php', 'projects' => 'project.php', 'published' => 'photo.php'] as $collection => $script) {
-    $pages[] = $script . '?slug=' . xuverse_published($collection)[0]['slug'];
+    $entry = xuverse_published($collection)[0] ?? null;
+    if ($entry) { $pages[] = $script . '?slug=' . $entry['slug']; }
 }
 foreach (xuverse_published('media') as $item) {
     $page = $item['type'] === 'video' ? 'video.php' : 'photo.php';
     $pages[$item['type']] = $page . '?slug=' . $item['slug'];
+}
+
+// Windows serves /ADMIN/ from admin/, so the spelling of the address must not matter.
+foreach (['/admin/website/index.php', '/ADMIN/website/index.php', '/xuverse/Admin/projects/index.php'] as $script) {
+    $code = '$_SERVER["SCRIPT_NAME"] = ' . var_export($script, true) . '; require ' . var_export($root . '/includes/db.php', true) . '; echo "NOT BLOCKED";';
+    $output = shell_exec('XUVERSE_DB_HOST=127.0.0.1 ' . escapeshellarg(PHP_BINARY) . ' -d mysqli.default_port=' . free_port() . ' -r ' . escapeshellarg($code) . ' 2>/dev/null');
+    check(str_contains((string)$output, 'temporarily unavailable'), "Database required for $script");
 }
 
 $server = null;
@@ -60,6 +68,8 @@ try {
             ['XUVERSE_CONFIG_FILE' => $sessions . '/none.php', 'XUVERSE_PRODUCTION' => '0', 'XUVERSE_DB_HOST' => '127.0.0.1',
                 'XUVERSE_DB_USER' => 'nobody', 'XUVERSE_DB_PASSWORD' => 'nobody', 'XUVERSE_DB_NAME' => 'nothing'] + getenv());
         for ($i = 0; $i < 50 && !($probe = @fsockopen('127.0.0.1', $port)); $i++) { usleep(100000); }
+        if (!$probe) { throw new RuntimeException('The PHP test server did not start.'); }
+        fclose($probe);
         $base = 'http://127.0.0.1:' . $port . '/';
 
         foreach ($pages as $page) {
@@ -77,6 +87,9 @@ try {
         $response = fetch($base . 'about.php', $cookie);
         check(is_complete($response) && str_contains($response['body'], 'Outage Admin') && $response['seconds'] < 10,
             "MySQL $outage: signed-in owner still sees public pages");
+
+        $response = fetch($base . 'contact.php', $cookie, 'POST');
+        check(str_contains($response['body'], 'Your session expired'), "MySQL $outage: contact form still rejects a missing CSRF token");
 
         // A hanging server holds these until the host's own limit, so only the refused case is asserted.
         if ($outage === 'refused') {

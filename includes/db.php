@@ -8,10 +8,11 @@ if (xuverse_is_production() && session_status() !== PHP_SESSION_ACTIVE) {
 
 // These pages take everything they show from content/, so visitors never wait on
 // MySQL. Any script not listed here, including all of admin/, requires it.
+// The admin/ test ignores case because Windows serves /ADMIN/ from the same folder.
 function xuverse_database_optional()
 {
     $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
-    return !str_contains($script, '/admin/') && in_array(basename($script), [
+    return stripos($script, '/admin/') === false && in_array(basename($script), [
         'index.php', 'about.php', 'projects.php', 'project.php', 'articles.php', 'article.php',
         'media.php', 'gallery.php', 'photo.php', 'video.php', 'published.php',
         'resume.php', 'resume-download.php', 'contact.php', '404.php'
