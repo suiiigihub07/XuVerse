@@ -105,7 +105,7 @@ a { color: #982047; text-decoration: none; word-wrap: break-word; }
 
 <?php if ($resume['languages']): ?>
 <table class="section" role="presentation"><tr>
-<td class="rail"><h2>Languages</h2></td>
+<td class="rail"><h2><?= xuverse_resume_pdf_text(xuverse_site_label('resume_languages', 'Languages')) ?></h2></td>
 <td><p><?= xuverse_resume_pdf_text(implode(', ', $resume['languages'])) ?></p></td>
 </tr></table>
 <?php endif; ?>

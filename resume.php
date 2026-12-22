@@ -113,7 +113,7 @@ include __DIR__ . '/includes/navbar.php';
 
             <?php if ($resume['languages']): ?>
             <section class="personal-cv-section reveal" aria-labelledby="cv-languages">
-                <h2 id="cv-languages">Languages</h2>
+                <h2 id="cv-languages"><?= e(xuverse_site_label('resume_languages', 'Languages')) ?></h2>
                 <p class="personal-cv-detail"><?= e(implode(', ', $resume['languages'])) ?></p>
             </section>
             <?php endif; ?>

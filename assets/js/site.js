@@ -99,20 +99,21 @@
     wide.addEventListener('change', fit);
     fit();
 
-    const links = [...contents.querySelectorAll('a')];
-    const headings = links.map(link => document.getElementById(link.hash.slice(1)));
+    const target = link => document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const links = [...contents.querySelectorAll('a')].filter(target);
+    const headings = links.map(target);
     let waiting = false;
     const mark = () => {
       waiting = false;
-      if (!wide.matches) return;
       const line = innerHeight * .3;
-      const current = headings.findLastIndex(heading => heading.getBoundingClientRect().top <= line);
+      const current = !wide.matches ? -1 : headings.findLastIndex(heading => heading.getBoundingClientRect().top <= line);
       links.forEach((link, index) => {
         if (index === current) link.setAttribute('aria-current', 'true');
         else link.removeAttribute('aria-current');
       });
     };
     addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
+    wide.addEventListener('change', mark);
     mark();
   });
 })();

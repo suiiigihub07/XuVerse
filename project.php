@@ -66,7 +66,7 @@ xuverse_public_start($project['title'], $project['summary'], $path);
 
         <?php if ($hasFacts): ?>
         <dl class="xw-project-facts">
-            <?php if (!empty($project['status']) && !str_starts_with($project['role'] ?? '', $project['status'])): ?>
+            <?php if (!empty($project['status']) && !str_starts_with(($project['role'] ?? '') . ':', $project['status'] . ':')): ?>
             <div><dt>Type</dt><dd><?= e($project['status']) ?></dd></div>
             <?php endif; ?>
             <?php if (!empty($project['role'])): ?>
