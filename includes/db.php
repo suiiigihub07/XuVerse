@@ -6,7 +6,21 @@ if (xuverse_is_production() && session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.cookie_secure', '1');
 }
 
-try {
+// These pages take everything they show from content/, so visitors never wait on
+// MySQL. Any script not listed here, including all of admin/, requires it.
+// The admin/ test ignores case because Windows serves /ADMIN/ from the same folder.
+function xuverse_database_optional()
+{
+    $script = str_replace('\\', '/', $_SERVER['SCRIPT_NAME'] ?? '');
+    return stripos($script, '/admin/') === false && in_array(basename($script), [
+        'index.php', 'about.php', 'projects.php', 'project.php', 'articles.php', 'article.php',
+        'media.php', 'gallery.php', 'photo.php', 'video.php', 'published.php',
+        'resume.php', 'resume-download.php', 'contact.php', '404.php'
+    ], true);
+}
+
+function xuverse_database_connect($timeout = null)
+{
     $production = xuverse_is_production();
     $dbHost = xuverse_config('DB_HOST', 'localhost');
     $dbUser = xuverse_config('DB_USER', $production ? null : 'root');
@@ -16,8 +30,23 @@ try {
         throw new RuntimeException('Production database configuration is incomplete.');
     }
     mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
-    $conn = new mysqli($dbHost, $dbUser, $dbPassword, $dbName);
-    $conn->set_charset('utf8mb4');
+    $connection = mysqli_init();
+    if ($timeout !== null) {
+        $connection->options(MYSQLI_OPT_CONNECT_TIMEOUT, $timeout);
+        $connection->options(MYSQLI_OPT_READ_TIMEOUT, $timeout);
+    }
+    $connection->real_connect($dbHost, $dbUser, $dbPassword, $dbName);
+    $connection->set_charset('utf8mb4');
+    return $connection;
+}
+
+if (xuverse_database_optional()) {
+    $conn = null;
+    return;
+}
+
+try {
+    $conn = xuverse_database_connect();
 } catch (Throwable $error) {
     // Do not log connection arguments, SQL data or credentials.
     error_log('XuVerse database unavailable (' . get_class($error) . ').');
