@@ -1,11 +1,11 @@
 {
-    "content_sha256": "9ff1bb57e9785efdaab5f504f518f33b32a422ea01cb07ce421c905072b4bc4e",
+    "content_sha256": "b2f3a5b25ec59eb88809f7f3d5631e35e789ba1280a3db0d56ec71f6d6bc2ab3",
     "files": {
-        "content/articles.json": "23253654e8d01f4e061ad35ee6712480d8e14c17ee0d5526f9a7c6e448247f8c",
+        "content/articles.json": "abfd1224cf97300f734742408d83a5505c735053bb5615baf2ed613a52ba3a45",
         "content/copy.json": "ec50fc90ec2bc3a40b81e1e0920b00796bd72dd7c3c69e4a6d1b055134a3384c",
-        "content/links.json": "4ee74f11040be2f34eccb4ae6a174171e1eaee1202d8d9eb47005da67514cc0b",
+        "content/links.json": "a4d9c4bf1074f91df131f1e5705864bc39e3b5ee1f4d97ea1fb86e47caabc8f2",
         "content/media.json": "3e5a44b1c6e951141e28a04cb20191a82126821bc68bbc5f87c7799ab21ff1fb",
-        "content/profile.json": "3370fd3ba388336c408c2e62b0e9f781b681939d8e7d0362f16eee15f2f2440d",
+        "content/profile.json": "10360de2e914b532df06242f1bbb5bd3ad4cc91345ce4c226ef4b834668d231d",
         "content/projects.json": "596e3d42fd6e292f036884bc91202cb80bad36a5e92ac89d0a610f447fa36098",
         "content/published.json": "aeaf70d104dc323224a2634cf6f2fd2510cadebee13d391c43fb825fbe897ba5",
         "content/site.json": "13d61eb661bbff75d4b3f27a864e946796c3c5fcb01e96a6514c98195a3bc9da",
@@ -17,16 +17,16 @@
     },
     "writing": {
         "kage": {
-            "source_sha256": "f971867610318ff45710a9e951bdc4c328153aba003d7c1958f86426a1c6f1c4",
-            "pdf_sha256": "81ebebc3e9fe9830e1fab24dfb6096ca9e46b59d5f336d593acc107cd3df3a1a"
+            "source_sha256": "c7f582a31aeb7457aae882a55692a9f79a1593721bacb708fe45e85e5905700c",
+            "pdf_sha256": "0abd34ca584fb866a1b7a9020719a47a625660cefbceda977459396b3b01b3f4"
         },
         "before-the-next-cut": {
-            "source_sha256": "6b069620edda4301fa72f2d05b189b8f433deccbddaa5e52cb5d608fd10f9b70",
-            "pdf_sha256": "c86c36050ca3e5cbe8e3f643de33ba1d1e745f956abfa79821151c0a4f01fd3c"
+            "source_sha256": "55d2770fb294981e8ae98f01c6ad645f040f4242348eab72564fd3532f5849b8",
+            "pdf_sha256": "03117e422a6b85b02afea70e750de4f637305aecc28c11da5169fe6a5957a0ce"
         },
         "what-the-frame-holds": {
-            "source_sha256": "e7a8c375e61bcc9f8c3f4a9d3de852ed8e42584a2ecb2e9893d6c4b135151d15",
-            "pdf_sha256": "974fa8101060a157c4a132bef300817d81223c2597baf7af593eb65f9462da6e"
+            "source_sha256": "7b3ab92ff7ad2f4d8149df2f9ccae75de19816f8cbf11a0189e6d27906843904",
+            "pdf_sha256": "eb3737000c619fe1dc4ba57fdd02ce61c142cc421b5d3ebfad7e6a840852ebc7"
         },
         "same-moment-different-meaning": {
             "source_sha256": "bf5a19ea72b1edc0c90d134a9c31ac13b38e8fb93369edadba4936f750f05bef",

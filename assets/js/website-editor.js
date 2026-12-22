@@ -17,8 +17,7 @@
   };
   let number = 0;
   const hiddenKeys = new Set(['legacy_ids','pdf_path','word_count','reading_time_minutes','published_at']);
-  if (config.collection==='profile') ['achievement','omit'].forEach(key=>hiddenKeys.add(key));
-  if (config.collection==='links') ['local','legacy_unverified'].forEach(key=>hiddenKeys.add(key));
+  if (config.collection==='links') hiddenKeys.add('local');
   const label = key => ({cards:'Gallery images (up to 10)',video_urls:'YouTube videos (optional)',article_body:'Article text (optional)',slug:'Page address',alt:'Image description',credit_note:'Credits',publication_status:'Visibility',date_precision:'Date precision',source_note:'Source access note',labels:'Page and action labels',resume_areas:'Public résumé skills',resume_tools:'Public résumé tools'}[key] || key.replaceAll('_',' ').replace(/^./,c=>c.toUpperCase()));
   const set = (path,value) => {let target=data;for(let i=0;i<path.length-1;i++)target=target[path[i]];target[path.at(-1)]=value; output.value=JSON.stringify(data);};
   const blank = value => Array.isArray(value) ? [] : value && typeof value==='object' ? Object.fromEntries(Object.entries(value).map(([key,child])=>[key,blank(child)])) : typeof value==='number' ? 0 : typeof value==='boolean' ? false : '';
