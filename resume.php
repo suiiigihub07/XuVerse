@@ -49,7 +49,7 @@ include __DIR__ . '/includes/navbar.php';
                             <p class="personal-cv-date"><?= e($entry['start_year']) ?> – <?= e($entry['end_year'] ?: 'Present') ?></p>
                         </div>
                         <p><?= e($entry['degree']) ?></p>
-                        <p class="personal-cv-detail"><?= e($entry['location'] . ', ' . $entry['semester']) ?></p>
+                        <p class="personal-cv-detail"><?= e(implode(', ', array_filter([$entry['location'], $entry['semester']]))) ?></p>
                     </article>
                     <?php endforeach; ?>
                 </div>

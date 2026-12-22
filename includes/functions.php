@@ -34,7 +34,8 @@ function xuverse_excerpt($text, $length = 180)
         : substr($clean, 0, $length - 1);
 
     // Finish on a whole word where there is one.
-    $excerpt = preg_replace('/\s+\S*$/u', '', $excerpt) ?: $excerpt;
+    $whole = preg_replace('/\s+\S*$/u', '', $excerpt);
+    $excerpt = $whole === null || $whole === '' ? $excerpt : $whole;
 
     return rtrim($excerpt, " \t\n,;:.") . '…';
 }
