@@ -81,32 +81,39 @@
   const navigation = document.querySelector('.media-categories');
   if (!navigation) return;
   const links = [...navigation.querySelectorAll('a')];
-  const panels = links.map(link => document.getElementById(link.hash.slice(1)));
+  // The first link, "All", has no section of its own: it shows every one of them.
+  const panels = links.slice(1).map(link => document.getElementById(link.hash.slice(1)));
   if (panels.some(panel => !panel)) return;
   navigation.setAttribute('role', 'tablist');
   links.forEach((link, index) => {
-    link.id = `media-tab-${panels[index].id}`;
     link.setAttribute('role', 'tab');
-    link.setAttribute('aria-controls', panels[index].id);
-    panels[index].setAttribute('role', 'tabpanel');
-    panels[index].setAttribute('aria-labelledby', link.id);
-    panels[index].tabIndex = 0;
+    link.id = `media-tab-${link.hash.slice(1)}`;
+    link.setAttribute('aria-controls', index ? panels[index - 1].id : panels.map(panel => panel.id).join(' '));
+  });
+  // Each panel keeps its own heading as its name, so it reads correctly in every view.
+  panels.forEach(panel => {
+    panel.setAttribute('role', 'tabpanel');
+    panel.tabIndex = 0;
   });
   const select = index => {
+    navigation.closest('.xw-media').classList.toggle('is-filtered', index > 0);
     links.forEach((link, i) => {
       link.setAttribute('aria-selected', String(i === index));
       link.tabIndex = i === index ? 0 : -1;
       link.removeAttribute('aria-current');
-      panels[i].hidden = i !== index;
-      panels[i].classList.toggle('is-current', i === index);
-      if (i !== index) {
-        players.filter(player => panels[i].contains(player.element)).forEach(player => player.stop());
+    });
+    panels.forEach((panel, i) => {
+      const shown = index === 0 || i === index - 1;
+      panel.hidden = !shown;
+      panel.classList.toggle('is-current', shown);
+      if (!shown) {
+        players.filter(player => panel.contains(player.element)).forEach(player => player.stop());
       }
       // Older published posts can contain embeds without a poster.
-      panels[i].querySelectorAll('iframe:not([data-inline-video] iframe)').forEach(frame => {
+      panel.querySelectorAll('iframe:not([data-inline-video] iframe)').forEach(frame => {
         frame.dataset.mediaSource ||= frame.getAttribute('src') || '';
-        if (i === index && !frame.hasAttribute('src')) frame.src = frame.dataset.mediaSource;
-        else if (i !== index) frame.removeAttribute('src');
+        if (shown && !frame.hasAttribute('src')) frame.src = frame.dataset.mediaSource;
+        else if (!shown) frame.removeAttribute('src');
       });
     });
   };
@@ -115,7 +122,7 @@
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); } catch (_) { /* Invalid URL hashes use the default category. */ }
     const panel = target?.closest('.media-category');
     const index = panels.indexOf(panel);
-    select(index < 0 ? 0 : index);
+    select(index + 1);
     // Preserve older item-specific bookmarks inside Published Work.
     if (target && panel && target !== panel) requestAnimationFrame(() => target.scrollIntoView({behavior:'instant', block:'start'}));
     else if (target === panel && panel) requestAnimationFrame(() => {

@@ -246,10 +246,16 @@ async function keyboardNavigation(page) {
     await page.waitForURL(new URL('media', base).href);
 
     const tabs = page.getByRole('tab');
+    const all = tabs.filter({ hasText: /^All$/ });
     const photos = tabs.filter({ hasText: /^Photographs$/ });
     const videos = tabs.filter({ hasText: /^Videos$/ });
     const work = tabs.filter({ hasText: /^Published work$/i });
-    await photos.focus();
+    assert.equal(await all.getAttribute('aria-selected'), 'true', 'Media opens on everything');
+    assert.equal(await page.getByRole('tabpanel').count(), 3, 'All shows every media section');
+    await all.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await photos.getAttribute('aria-selected'), 'true');
+    assert.equal(await page.getByRole('tabpanel').count(), 1, 'A category shows only its own section');
     await page.keyboard.press('ArrowRight');
     assert.equal(await videos.getAttribute('aria-selected'), 'true');
     const videoPanel = page.locator('#videos');

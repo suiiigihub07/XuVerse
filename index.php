@@ -62,12 +62,12 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
             <h2 id="work-title"><?= e($site['featured_heading']) ?><sup><?= count($projects) ?></sup></h2>
             <a class="xu-link" href="<?= e(xuverse_url('projects')) ?>"><?= e(xuverse_site_label('home_all_projects', 'All projects')) ?></a>
         </header>
-        <ul class="rows" data-preview-list>
+        <ul class="rows">
             <?php foreach ($projects as $project): ?>
             <li>
-                <a class="row row-work" href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>"<?= !empty($project['image']) ? ' data-preview="' . e(xuverse_asset($project['image'])) . '"' : '' ?>>
+                <a class="row row-work" href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>">
                     <?php if (!empty($project['image'])): ?>
-                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '88px') ?> alt="" loading="lazy" decoding="async"></span>
+                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '(max-width: 760px) 120px, 270px') ?> alt="" loading="lazy" decoding="async"></span>
                     <?php endif; ?>
                     <span class="row-title"><?= e($project['title']) ?></span>
                     <span class="row-desc"><?= e(($project['home_summary'] ?? '') ?: $project['summary']) ?></span>
@@ -117,12 +117,12 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
             </div>
         </header>
     </div>
-    <ul class="sheet" data-sheet tabindex="0" role="region" aria-label="<?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?>">
+    <ul class="sheet" data-sheet tabindex="0" aria-label="<?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?>">
             <?php foreach ($frames as $frame): ?>
             <li<?= $frame['tall'] ? ' class="is-tall"' : '' ?>>
                 <a class="sheet-link" href="<?= e(xuverse_url($frame['url'])) ?>">
                     <div class="frame xu-image-reveal">
-                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
+                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> <?= xuverse_responsive_image_attributes($frame['image'], $frame['tall'] ? '(max-width: 860px) 176px, 256px' : '(max-width: 760px) 256px, 416px') ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
                     </div>
                     <div class="sheet-copy"><h3><?= e($frame['title']) ?></h3><span><?= e($frame['kind']) ?></span></div>
                 </a>

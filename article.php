@@ -24,6 +24,11 @@ $schemaData = [
     '@type' => 'Article',
     'headline' => $article['title'],
     'description' => $article['summary'],
+    'url' => xuverse_base_url() . '/' . $path,
+    'mainEntityOfPage' => xuverse_base_url() . '/' . $path,
+    'image' => xuverse_absolute_url(xuverse_share_image($path)),
+    'inLanguage' => $article['language'] ?? 'en',
+    'keywords' => $article['tags'] ?? [],
 ];
 if (!empty($article['author'])) {
     $schemaData['author'] = ['@type' => 'Person', 'name' => $article['author']];
@@ -103,7 +108,7 @@ xuverse_public_start($article['title'], $article['summary'], $path);
             <h2><?= e(xuverse_site_label('article_related_heading', 'Related reading')) ?></h2>
             <ul>
                 <?php foreach ($related as $item): ?>
-                <li><a href="<?= e(xuverse_url('articles/' . $item['slug'])) ?>"><?= e($item['title']) ?></a></li>
+                <li><a href="<?= e(xuverse_url('articles/' . $item['slug'])) ?>"><span class="related-title"><?= e($item['title']) ?></span><span class="related-desc"><?= e($item['subtitle'] ?? '') ?></span><?php if (!empty($item['reading_time_minutes'])): ?><span class="related-time"><?= e($item['reading_time_minutes']) ?> min</span><?php endif; ?></a></li>
                 <?php endforeach; ?>
             </ul>
             <?php endif; ?>

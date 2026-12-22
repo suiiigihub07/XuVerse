@@ -40,7 +40,9 @@ $metaDescription = xuverse_setting(
 $pageDescription = $pageDescription ?? $metaDescription;
 $canonicalUrl = $canonicalUrl ?? xuverse_current_url();
 $ownerAvatar = xuverse_content('site')['portrait'];
-$pageImage = $pageImage ?? xuverse_setting($settings, 'og_image', $ownerAvatar);
+// Photo and video pages share their own picture; everything else gets a drawn preview card.
+$pageImage = $pageImage ?? xuverse_share_image(trim(substr($canonicalUrl, strlen(xuverse_base_url())), '/'));
+$pageImageSize = preg_match('#^https?://#', $pageImage) ? false : @getimagesize(dirname(__DIR__) . '/' . ltrim($pageImage, '/'));
 $absoluteImage = xuverse_absolute_url($pageImage);
 $pageType = $pageType ?? 'website';
 $isAdminPage = strpos($_SERVER['SCRIPT_NAME'] ?? '', '/admin/') !== false;
@@ -107,7 +109,7 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 <meta name="theme-color" content="<?= $isAdminPage ? '#090909' : '#0b0808' ?>">
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
 <?php if (!$isAdminPage): ?>
-<link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?> — Writing" href="<?= e(xuverse_url('feed.xml')) ?>">
+<link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?>: writing" href="<?= e(xuverse_url('feed.xml')) ?>">
 <?php endif; ?>
 
 <meta property="og:type" content="<?= e($pageType) ?>">
@@ -116,6 +118,11 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 <meta property="og:description" content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 <meta property="og:url" content="<?= e($canonicalUrl) ?>">
 <meta property="og:image" content="<?= e($absoluteImage) ?>">
+<?php if ($pageImageSize): ?>
+<meta property="og:image:width" content="<?= (int)$pageImageSize[0] ?>">
+<meta property="og:image:height" content="<?= (int)$pageImageSize[1] ?>">
+<?php endif; ?>
+<meta property="og:image:alt" content="<?= e($documentTitle) ?>">
 
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="<?= e($documentTitle) ?>">
@@ -129,6 +136,10 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 
 
 
+<?php if (!$isAdminPage): ?>
+<link rel="preload" href="<?= e(xuverse_url('assets/fonts/instrument-serif-v5-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="<?= e(xuverse_url('assets/fonts/manrope-v23-latin.woff2')) ?>" as="font" type="font/woff2" crossorigin>
+<?php endif; ?>
 <?php if ($isAdminPage): ?>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

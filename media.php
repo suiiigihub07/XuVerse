@@ -22,7 +22,8 @@ xuverse_public_start('Media', 'Photographs, videos, and selected published work 
     <header class="container xw-media-header reveal">
         <h1><?= e($site['media_page_heading']) ?></h1>
         <nav class="media-categories" aria-label="Media categories">
-            <a href="#photographs" aria-current="true"><?= e($site['photographs_heading']) ?></a>
+            <a href="#all" aria-current="true"><?= e(xuverse_site_label('media_all', 'All')) ?></a>
+            <a href="#photographs"><?= e($site['photographs_heading']) ?></a>
             <a href="#videos"><?= e($site['videos_heading']) ?></a>
             <a href="#published"><?= e($site['published_heading']) ?></a>
         </nav>
