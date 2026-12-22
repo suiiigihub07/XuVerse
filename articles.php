@@ -17,6 +17,7 @@ xuverse_public_start($site['articles_page_heading'], $copy['articles_intro'], 'a
             <h1><?= e($site['articles_page_heading']) ?></h1>
             <p><?= e($copy['articles_intro']) ?></p>
         </header>
+        <?php if (count($articles) > 6): // A short list is quicker to read than to search. ?>
         <div class="collection-tools" data-collection-tools hidden>
             <div class="search">
                 <label for="content-search"><?= e(xuverse_site_label('work_search_articles', 'Search articles')) ?></label>
@@ -28,6 +29,7 @@ xuverse_public_start($site['articles_page_heading'], $copy['articles_intro'], 'a
             <p class="collection-count" role="status" aria-live="polite"></p>
         </div>
         <p class="collection-empty" data-collection-empty hidden><?= e(xuverse_site_label('work_search_empty', 'No matches. Try another word.')) ?></p>
+        <?php endif; ?>
         <div class="entry-list" id="content-results" data-collection>
             <?php foreach ($articles as $item):
                 $isFeatured = $item['slug'] === $featuredSlug;

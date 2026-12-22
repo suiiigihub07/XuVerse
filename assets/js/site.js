@@ -41,6 +41,21 @@
     drift();
   }
 
+  // The chosen project's picture is the one that travels to the next page.
+  document.querySelectorAll('[data-morph]').forEach(item => {
+    item.addEventListener('click', event => {
+      const picture = item.querySelector('.frame img');
+      if (!picture || !event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const hero = document.querySelector('.project-hero');
+      if (hero) hero.style.viewTransitionName = 'none';
+      picture.style.viewTransitionName = 'project-picture';
+    });
+  });
+  // Coming back restores the page as it was left, so clear the name for the next choice.
+  addEventListener('pageshow', event => {
+    if (event.persisted) document.querySelectorAll('[data-morph] img, .project-hero').forEach(element => { element.style.viewTransitionName = ''; });
+  });
+
   // Media strip: step one frame at a time; buttons only appear when there is more to see.
   document.querySelectorAll('[data-sheet]').forEach(sheet => {
     const controls = sheet.closest('section')?.querySelector('[data-sheet-controls]');

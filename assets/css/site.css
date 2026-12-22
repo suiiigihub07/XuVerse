@@ -110,6 +110,11 @@ main:focus { outline: none; }
 @view-transition { navigation: auto; }
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--ease); }
 
+/* Opening a project carries its picture across to the project page (site.js names the one that was chosen). */
+.project-hero { view-transition-name: project-picture; }
+::view-transition-group(project-picture) { animation-duration: .55s; animation-timing-function: var(--ease); }
+::view-transition-old(project-picture), ::view-transition-new(project-picture) { height: 100%; width: 100%; object-fit: cover; }
+
 /* Safelight: a slow red glow that follows the pointer (created by site.js). */
 .safelight {
     position: fixed; left: 0; top: 0; z-index: -1; width: 64vmax; height: 64vmax; margin: -32vmax 0 0 -32vmax;
@@ -397,10 +402,8 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 
 .statement { padding-bottom: var(--space-xl); }
 .statement-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.2fr); gap: var(--space-lg); padding-top: var(--space-md); border-top: 1px solid var(--line-strong); }
-.statement-text { margin-bottom: var(--space-md); max-width: 24ch; font: 400 var(--step-4) / 1.1 var(--display); }
-.statement-now { display: grid; grid-template-columns: 8rem minmax(0, 1fr); gap: 1rem; max-width: 40rem; margin-bottom: var(--space-md); padding-top: var(--space-sm); border-top: 1px solid var(--line); color: var(--muted); }
-.statement-now strong { color: var(--text); font-weight: 600; }
-@media (max-width: 760px) { .statement-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); } .statement-now { grid-template-columns: 1fr; gap: .2rem; } }
+.statement-text { margin-bottom: var(--space-md); max-width: 30ch; font: 400 var(--step-4) / 1.1 var(--display); }
+@media (max-width: 760px) { .statement-grid { grid-template-columns: minmax(0, 1fr); gap: var(--space-sm); } }
 
 /* ---------- Generic pages ---------- */
 .page, .xw-page { padding-block: clamp(2rem, 5vw, 4rem) var(--space-xl); }
@@ -427,6 +430,7 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 
 /* Projects */
 .case-list { border-top: 1px solid var(--line); }
+.page-head + :is(.case-list, .entry-list) { border-top: 0; }
 .case { border-bottom: 1px solid var(--line); }
 .case-link { position: relative; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: var(--space-lg); align-items: center; padding-block: var(--space-lg); text-decoration: none; }
 .case-image img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
@@ -554,6 +558,7 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 .xw-project-main { display: grid; gap: var(--space-lg); }
 .xw-project-with-facts { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); align-items: start; }
 .xw-project-story { display: grid; gap: var(--space-lg); max-width: var(--read); }
+.xw-project-story p + p { margin-top: 1em; }
 .xw-project-story h2 { margin-bottom: .6rem; font: 400 var(--step-3) / 1.1 var(--display); }
 .xw-project-story p { color: #e6ddd7; font: 400 1.1875rem / 1.75 var(--prose); }
 .xw-project-facts { position: sticky; top: calc(var(--nav-h) + 24px); margin: 0; border-top: 1px solid var(--line-strong); }
@@ -734,6 +739,9 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 .personal-cv-label { margin-bottom: .5rem; color: var(--red-hot); font-size: .9375rem; font-weight: 700; }
 .personal-cv-header h1 { font: 400 var(--step-5) / .95 var(--display); letter-spacing: -.02em; }
 .personal-cv-headline { margin-top: .5rem; font-size: var(--step-1); font-weight: 600; }
+.personal-cv-summary { margin-top: .75rem; max-width: 56ch; color: var(--muted); }
+.personal-cv-entry h3 a { text-decoration-color: var(--line-strong); }
+.personal-cv-entry h3 a:hover { color: var(--red-hot); text-decoration-color: currentColor; }
 .personal-cv-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin-top: .9rem; color: var(--muted); }
 .personal-cv-links a { color: var(--text); text-decoration-color: var(--line-strong); }
 .personal-cv-links a:hover { color: var(--red-hot); }

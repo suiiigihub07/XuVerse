@@ -1,9 +1,9 @@
 [
   {
     "title": "XuVerse",
-    "summary": "This site. A PHP and MySQL portfolio for my software, writing, research and media.",
+    "summary": "A PHP and MySQL portfolio for my software, writing, research and media.",
     "home_summary": "This site, built and run by me.",
-    "description": "My portfolio, written in PHP with a MySQL-backed admin area. Public content lives in versioned files, so every change has a history, and a single publish command checks the content, pushes it to GitHub and deploys the release to the host.",
+    "description": "My portfolio, written in PHP without a framework. Everything visitors read lives in versioned JSON and Markdown files, so every change has a history, and MySQL backs a private admin area.\n\nEach essay is written once and becomes both a web page and a PDF. A single publish command checks the content, pushes it to GitHub and deploys the release to the host. A separate browser script checks pages at widths from a small phone to an ultrawide screen.",
     "role": "Personal project: development and content curation",
     "technology": [
       "PHP",

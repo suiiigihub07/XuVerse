@@ -36,8 +36,10 @@ if (!empty($article['author'])) {
 if (!empty($article['published_at'])) {
     $schemaData['datePublished'] = $article['published_at'];
 }
-xuverse_public_start($article['title'], $article['summary'], $path);
+// The return link is drawn here so it matches the menu's name for this section.
+xuverse_public_start($article['title'], $article['summary'], $path, 'none');
 ?>
+<nav class="container public-return-nav" aria-label="Return navigation"><a href="<?= e(xuverse_url('articles')) ?>"><?= e($site['nav_articles']) ?></a></nav>
 <div class="xw-shell xu-tone-dark">
 <div class="xw-read-progress" aria-hidden="true"></div>
 <article class="xw-page xw-container xw-article-page<?= $isResearch ? ' xw-article-research' : '' ?>">

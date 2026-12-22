@@ -65,7 +65,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
         <ul class="rows">
             <?php foreach ($projects as $project): ?>
             <li>
-                <a class="row row-work" href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>">
+                <a class="row row-work" data-morph href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>">
                     <?php if (!empty($project['image'])): ?>
                     <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '(max-width: 760px) 120px, 270px') ?> alt="" loading="lazy" decoding="async"></span>
                     <?php endif; ?>
@@ -134,12 +134,10 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
 
 <section class="index-section statement" aria-labelledby="home-about-title">
     <div class="wrap statement-grid">
-        <h2 id="home-about-title"><?= e(xuverse_site_label('about_title', 'About')) ?></h2>
+        <?php $hasFocus = !empty($copy['current_focus']); // The About page opens with the longer statement, so Home says what is happening now. ?>
+        <h2 id="home-about-title"><?= e($hasFocus ? xuverse_site_label('about_focus_title', 'Right now') : xuverse_site_label('about_title', 'About')) ?></h2>
         <div>
-            <p class="statement-text"><?= e($copy['about']) ?></p>
-            <?php if (!empty($copy['current_focus'])): ?>
-            <p class="statement-now"><strong><?= e(xuverse_site_label('about_focus_title', 'Right now')) ?></strong><span><?= e($copy['current_focus']) ?></span></p>
-            <?php endif; ?>
+            <p class="statement-text"><?= e($hasFocus ? $copy['current_focus'] : $copy['about']) ?></p>
             <a class="xu-link" href="<?= e(xuverse_url('about')) ?>"><?= e($copy['hero_about_action']) ?></a>
         </div>
     </div>

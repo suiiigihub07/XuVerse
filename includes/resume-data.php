@@ -34,12 +34,20 @@ function xuverse_resume_data($conn)
         'role_groups' => $roleGroups,
         'education' => [[
             'institution' => $education['institution'],
-            'degree' => $education['level'] . ' — ' . $education['program'],
+            'degree' => $education['program'] . ', ' . strtolower($education['level']),
             'start_year' => $education['start'],
             'end_year' => $education['end'],
             'location' => $education['location'],
             'semester' => $education['semester'],
         ]],
+        'projects' => array_map(fn($project) => [
+            'title' => $project['title'],
+            'summary' => $project['summary'],
+            'status' => $project['status'] ?? '',
+            'technology' => $project['technology'] ?? [],
+            'url' => xuverse_base_url() . '/projects/' . $project['slug'],
+        ], xuverse_published('projects')),
+        'languages' => xuverse_content('skills')['Language'] ?? [],
         'areas' => $profile['resume_areas'],
         'tools' => $profile['resume_tools'],
     ];

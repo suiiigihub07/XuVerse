@@ -287,6 +287,11 @@ async function collectionSearch(page) {
     for (const collection of ['projects', 'articles']) {
         await openPage(page, collection);
         const search = page.getByRole('searchbox');
+        // Search appears once a list is long enough to need it.
+        if (published(collection).length <= 6) {
+            assert.equal(await search.count(), 0, 'Short lists have no search box: ' + collection);
+            continue;
+        }
         await search.fill('xuverse-qa-no-matching-record-49a');
         await page.locator('[data-collection-empty]').waitFor({ state: 'visible' });
         assert.equal(await page.locator('[data-collection] article:visible').count(), 0);

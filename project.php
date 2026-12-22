@@ -43,7 +43,7 @@ xuverse_public_start($project['title'], $project['summary'], $path);
 
     <?php if ($image): ?>
     <figure class="xw-project-evidence reveal">
-        <div class="xu-image-reveal">
+        <div class="project-hero">
             <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 1376px) 92vw, 1280px') ?> alt="<?= e($project['image_alt'] ?? '') ?>" fetchpriority="high" decoding="async">
         </div>
         <?php if (!empty($project['image_caption'])): ?>
@@ -56,7 +56,7 @@ xuverse_public_start($project['title'], $project['summary'], $path);
         <div class="xw-project-story">
             <section>
                 <h2><?= e(xuverse_site_label('project_overview_heading', 'Overview')) ?></h2>
-                <p><?= e($project['description']) ?></p>
+                <?php foreach (preg_split('/\R\s*\R/', trim($project['description'])) as $paragraph): ?><p><?= e($paragraph) ?></p><?php endforeach; ?>
             </section>
             <section>
                 <h2><?= e(xuverse_site_label('project_learning_heading', 'What I learned')) ?></h2>
@@ -93,7 +93,7 @@ xuverse_public_start($project['title'], $project['summary'], $path);
 
     <?php if ($nextProject): ?>
     <nav class="next-item" aria-label="Next project">
-        <a href="<?= e(xuverse_url('projects/' . $nextProject['slug'])) ?>">
+        <a data-morph href="<?= e(xuverse_url('projects/' . $nextProject['slug'])) ?>">
             <span class="next-copy">
                 <span class="next-label">Next project</span>
                 <span class="next-title"><?= e($nextProject['title']) ?></span>
