@@ -13,7 +13,6 @@ xuverse_public_start(xuverse_site_label('about_title', 'About'), $intro, 'about'
 <section class="personal-page personal-about xu-tone-dark" aria-labelledby="about-name">
     <div class="xu-container personal-about-layout">
         <div class="personal-about-intro reveal">
-            <p class="xu-kicker"><?= e(xuverse_site_label('about_title', 'About')) ?></p>
             <h1 class="personal-title" id="about-name"><?= e($copy['name']) ?></h1>
             <p class="personal-lead"><?= e($intro) ?></p>
             <div class="personal-about-focus">

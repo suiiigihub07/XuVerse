@@ -104,7 +104,7 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 
 <meta name="robots" content="<?= e($robots) ?>">
 <meta name="xuverse-revision" content="<?= e(xuverse_checkout_revision()) ?>">
-<meta name="theme-color" content="<?= $isAdminPage ? '#090909' : '#08090d' ?>">
+<meta name="theme-color" content="<?= $isAdminPage ? '#090909' : '#f3f4f0' ?>">
 <link rel="canonical" href="<?= e($canonicalUrl) ?>">
 <?php if (!$isAdminPage): ?>
 <link rel="alternate" type="application/rss+xml" title="<?= e($siteTitle) ?> — Writing" href="<?= e(xuverse_url('feed.xml')) ?>">
@@ -134,15 +134,15 @@ content="<?= e(xuverse_excerpt($pageDescription, 155)) ?>">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Manrope:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
 <?php endif; ?>
-<link rel="preload" href="<?= e(xuverse_url('assets/css/style.min.css')) ?><?= $assetVersionSeparator ?>v=<?= $baseStylesheetVersion ?>" as="style">
 <?php if (session_status() === PHP_SESSION_ACTIVE && !empty($_SESSION['user_id'])): ?>
 <meta name="csrf-token" content="<?= e(xuverse_csrf_token()) ?>">
 <?php endif; ?>
 
-<link
-rel="stylesheet"
-href="<?= e(xuverse_url('assets/css/style.min.css')) ?><?= $assetVersionSeparator ?>v=<?= $baseStylesheetVersion ?>">
+<?php if ($isAdminPage): ?>
+<link rel="stylesheet" href="<?= e(xuverse_url('assets/css/style.min.css')) ?><?= $assetVersionSeparator ?>v=<?= $baseStylesheetVersion ?>">
 <link rel="stylesheet" href="<?= e(xuverse_url('assets/css/responsive.css')) ?><?= $assetVersionSeparator ?>v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/css/responsive.css'), 0, 12) ?>">
+<link rel="stylesheet" href="<?= e(xuverse_url('assets/css/public.css')) ?><?= $assetVersionSeparator ?>v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/css/public.css'),0,12) ?>">
+<?php endif; ?>
 
 <script
 src="<?= e(xuverse_url('assets/js/main.min.js')) ?><?= $assetVersionSeparator ?>v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/js/main.min.js'),0,12) ?>"
@@ -152,7 +152,6 @@ defer></script>
 <?= json_encode($jsonLd, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_HEX_TAG | JSON_HEX_AMP) ?>
 </script>
 
-<link rel="stylesheet" href="<?= e(xuverse_url('assets/css/public.css')) ?><?= $assetVersionSeparator ?>v=<?= substr(hash_file('sha256', __DIR__ . '/../assets/css/public.css'),0,12) ?>">
 <meta name="xuverse-content-sha256" content="<?= e(xuverse_content('manifest')['content_sha256']) ?>">
 <?php require __DIR__ . '/site-assets.php'; ?>
 </head>

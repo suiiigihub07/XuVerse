@@ -8,47 +8,49 @@ $featuredSlug = $site['featured_project'] ?? '';
 usort($projects, static fn($a, $b) => ($b['slug'] === $featuredSlug) <=> ($a['slug'] === $featuredSlug));
 xuverse_public_start($site['projects_page_heading'], $copy['projects_intro'], 'projects');
 ?>
-<section class="xw-shell xw-project-index xu-tone-dark">
-    <div class="xw-page xw-container xw-project-index-heading">
-    <header class="xw-index-head reveal">
-        <h1><?= e($site['projects_page_heading']) ?></h1>
-        <p><?= e($copy['projects_intro']) ?></p>
-    </header>
-    <div class="xw-collection-tools" data-collection-tools hidden>
-        <div class="xw-search">
-            <label for="content-search"><?= e(xuverse_site_label('work_search_projects', 'Search projects')) ?></label>
-            <div class="xw-search-fields">
-                <input type="search" id="content-search" aria-controls="content-results">
-                <button type="button" class="xw-control" data-clear-search><?= e(xuverse_site_label('work_search_clear', 'Clear')) ?></button>
-            </div>
-        </div>
-        <p class="collection-count" role="status" aria-live="polite"></p>
-    </div>
-    <p class="xw-empty" data-collection-empty hidden><?= e(xuverse_site_label('work_search_empty', 'No matches. Try another word.')) ?></p>
-    </div>
-    <div id="content-results" data-collection>
-        <?php foreach ($projects as $index => $item):
-            $image = $item['image'] ?? '';
-            $isLead = $index === 0;
-            $category = ($item['category'] ?? '') ?: ($item['status'] ?? '');
-            $summary = ($item['home_summary'] ?? '') ?: $item['summary'];
-            $searchTerms = array_merge([$category, $item['status'] ?? '', $item['summary']], $item['technology'] ?? []);
-        ?>
-        <article class="xw-case" data-search="<?= e(implode(' ', $searchTerms)) ?>">
-            <a class="xw-case-link xw-container reveal<?= $image ? ' xw-case-with-image' : '' ?>" href="<?= e(xuverse_url('projects/' . $item['slug'])) ?>" aria-labelledby="<?= e('project-title-' . $item['slug']) ?>">
-                <?php if ($image): ?>
-                <figure class="xw-case-preview xu-image-reveal">
-                    <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 760px) 90vw, (max-width: 1440px) 55vw, 780px') ?> alt="<?= e($item['image_alt'] ?? '') ?>" <?= $isLead ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
-                </figure>
-                <?php endif; ?>
-                <div class="xw-case-copy">
-                    <?php if ($category !== ''): ?><p class="xw-kicker"><?= e($category) ?></p><?php endif; ?>
-                    <h2 id="<?= e('project-title-' . $item['slug']) ?>"><span><?= e($item['title']) ?></span></h2>
-                    <p class="xw-case-summary"><?= e($summary) ?></p>
+<section class="page">
+    <div class="wrap">
+        <header class="page-head">
+            <h1><?= e($site['projects_page_heading']) ?></h1>
+            <p><?= e($copy['projects_intro']) ?></p>
+        </header>
+        <div class="collection-tools" data-collection-tools hidden>
+            <div class="search">
+                <label for="content-search"><?= e(xuverse_site_label('work_search_projects', 'Search projects')) ?></label>
+                <div class="search-fields">
+                    <input type="search" id="content-search" aria-controls="content-results">
+                    <button type="button" class="xw-control" data-clear-search><?= e(xuverse_site_label('work_search_clear', 'Clear')) ?></button>
                 </div>
-            </a>
-        </article>
-        <?php endforeach; ?>
+            </div>
+            <p class="collection-count" role="status" aria-live="polite"></p>
+        </div>
+        <p class="collection-empty" data-collection-empty hidden><?= e(xuverse_site_label('work_search_empty', 'No matches. Try another word.')) ?></p>
+        <div class="case-list" id="content-results" data-collection>
+            <?php foreach ($projects as $index => $item):
+                $image = $item['image'] ?? '';
+                $category = ($item['category'] ?? '') ?: ($item['status'] ?? '');
+                $summary = $item['summary'];
+                $searchTerms = array_merge([$category, $item['status'] ?? '', $item['summary']], $item['technology'] ?? []);
+            ?>
+            <article class="case" data-search="<?= e(implode(' ', $searchTerms)) ?>">
+                <a class="case-link" href="<?= e(xuverse_url('projects/' . $item['slug'])) ?>" aria-labelledby="<?= e('project-title-' . $item['slug']) ?>">
+                    <?php if ($image): ?>
+                    <figure class="case-image">
+                        <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 760px) 90vw, 46vw') ?> alt="<?= e($item['image_alt'] ?? '') ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+                    </figure>
+                    <?php endif; ?>
+                    <div class="case-copy">
+                        <h2 id="<?= e('project-title-' . $item['slug']) ?>"><?= e($item['title']) ?></h2>
+                        <p class="case-summary"><?= e($summary) ?></p>
+                        <dl class="case-facts">
+                            <?php if ($category !== ''): ?><div><dt>Type</dt><dd><?= e($category) ?></dd></div><?php endif; ?>
+                            <?php if (!empty($item['technology'])): ?><div><dt>Built with</dt><dd><?= e(implode(', ', $item['technology'])) ?></dd></div><?php endif; ?>
+                        </dl>
+                    </div>
+                </a>
+            </article>
+            <?php endforeach; ?>
+        </div>
     </div>
 </section>
 <?php include __DIR__ . '/includes/footer.php'; ?>

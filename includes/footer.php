@@ -22,26 +22,27 @@ $footerSocials = [
     <div class="container footer-core"><p class="footer-copy">&copy; <?= gmdate('Y') ?> <?= e(xuverse_content('site')['site_title']) ?></p></div>
 </footer>
 <?php else: ?>
-<footer class="site-footer xu-footer-contact xu-tone-dark<?= $isContactPage ? ' xu-footer-compact' : '' ?>">
-    <div class="xu-footer-inner">
-        <div class="xu-footer-top reveal">
-            <h2 class="xu-footer-title">
-                <?php if ($isContactPage): ?><?= e($footerCopy['contact_heading']) ?>
-                <?php else: ?><a href="<?= e(xuverse_url('contact')) ?>"><?= e($footerCopy['contact_heading']) ?></a><?php endif; ?>
-            </h2>
+<?php $footerNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul')); ?>
+<footer class="site-footer<?= $isContactPage ? ' footer-compact' : '' ?>">
+    <div class="wrap">
+        <?php if (!$isContactPage): ?>
+        <div class="footer-top">
+            <h2 class="footer-title"><a href="<?= e(xuverse_url('contact')) ?>"><?= e($footerCopy['contact_heading']) ?></a></h2>
             <?php if (!empty($footerLinks['email'])): ?>
-            <a class="xu-link" href="<?= e($footerLinks['email']) ?>"><?= e(substr($footerLinks['email'], 7)) ?></a>
+            <a class="footer-mail" href="<?= e($footerLinks['email']) ?>"><?= e(substr($footerLinks['email'], 7)) ?></a>
             <?php endif; ?>
         </div>
-        <div class="xu-footer-bottom reveal">
+        <?php endif; ?>
+        <div class="footer-base">
             <p>&copy; <?= gmdate('Y') ?> <?= e($footerCopy['name']) ?></p>
-            <nav class="xu-footer-socials" aria-label="Social links">
+            <nav class="footer-socials" aria-label="Social links">
                 <?php foreach ($footerSocials as $key => $label): ?>
                     <?php if (!empty($footerLinks[$key])): ?>
                     <a href="<?= e($footerLinks[$key]) ?>"><?= e($label) ?></a>
                     <?php endif; ?>
                 <?php endforeach; ?>
             </nav>
+            <p class="clock">Busan <time data-clock datetime="<?= e($footerNow->format(DATE_ATOM)) ?>"><?= e($footerNow->format('H:i')) ?></time> KST</p>
         </div>
     </div>
 </footer>

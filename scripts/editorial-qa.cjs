@@ -132,6 +132,8 @@ async function settleImages(page) {
 }
 
 async function layout(page, route, width) {
+    // Measure the frame a visitor would see; Chromium updates viewport units on the next frame after a resize.
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
     const result = await page.evaluate(() => {
         const limit = document.documentElement.clientWidth;
         const outside = [];
@@ -314,52 +316,36 @@ async function contactAndMotion(page) {
 
 async function designChecks(page) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    try {
-        for (const route of ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact']) {
-            await openPage(page, route);
-            await page.locator('body.motion-ready').waitFor();
-            const design = await page.evaluate(() => {
-                const body = getComputedStyle(document.body);
-                const grain = getComputedStyle(document.body, '::before');
-                const footer = document.querySelector('.site-footer');
-                const nav = document.querySelector('.navbar');
-                const publicText = document.querySelector('main').innerText;
-                return {
-                    grain: [grain.animationName, grain.animationPlayState, Number(grain.opacity), grain.backgroundImage],
-                    size: parseFloat(getComputedStyle(document.querySelector('main h1')).fontSize),
-                    oldArt: !!document.querySelector('.xv-ambient,.xv-signature'),
-                    arrows: [...document.querySelectorAll('main a, .site-footer a')].some(anchor => /[→↗↓]/u.test(anchor.textContent)),
-                    award: /selected recognition|award reported by|user-reported award/i.test(publicText),
-                    base: body.backgroundColor,
-                    sans: body.fontFamily,
-                    navbar: getComputedStyle(nav).backgroundColor,
-                    currentNav: getComputedStyle(nav.querySelector('[aria-current="page"]')).color,
-                    footer: getComputedStyle(footer).backgroundColor,
-                    edgeDelta: Math.abs(footer.getBoundingClientRect().left - nav.getBoundingClientRect().left)
-                };
-            });
-            assert.equal(design.grain[0], 'xu-grain-drift');
-            assert.equal(design.grain[1], 'running');
-            assert.ok(design.grain[2] > 0 && design.grain[2] < .1 && design.grain[3].includes('grain.png'));
-            assert.ok(design.size <= 64, 'Heading scale on ' + route);
-            assert.equal(design.oldArt || design.arrows || design.award, false, 'Old public decoration or wording on ' + route);
-            assert.equal(design.base, 'rgb(8, 9, 13)');
-            assert.match(design.sans, /Manrope/);
-            assert.equal(design.navbar, 'rgb(16, 24, 39)');
-            assert.equal(design.currentNav, 'rgb(255, 84, 156)');
-            assert.equal(design.footer, 'rgb(16, 24, 39)');
-            assert.ok(design.edgeDelta < 1, 'Footer and navbar align');
-        }
-        const grainTransform = () => page.evaluate(() => getComputedStyle(document.body, '::before').transform);
-        const previous = await grainTransform();
-        await page.waitForFunction(initial => getComputedStyle(document.body, '::before').transform !== initial, previous);
-        await page.emulateMedia({ reducedMotion: 'reduce' });
-        assert.equal(await page.evaluate(() => getComputedStyle(document.body, '::before').animationName), 'none');
-    } finally {
-        await page.emulateMedia({ reducedMotion: 'reduce' });
+    for (const route of ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact']) {
+        await openPage(page, route);
+        await page.locator('body.motion-ready').waitFor();
+        const design = await page.evaluate(() => {
+            const footer = document.querySelector('.site-footer');
+            const nav = document.querySelector('.navbar');
+            const publicText = document.querySelector('main').innerText;
+            const current = nav.querySelector('[aria-current]');
+            return {
+                base: getComputedStyle(document.body).backgroundColor,
+                sans: getComputedStyle(document.body).fontFamily,
+                display: getComputedStyle(document.querySelector('main h1')).fontFamily,
+                arrows: [...document.querySelectorAll('main a, .site-footer a')].some(anchor => /[→↗↓]/u.test(anchor.textContent)),
+                award: /selected recognition|award reported by|user-reported award/i.test(publicText),
+                legacy: [...document.styleSheets].some(sheet => /style\.min\.css|editorial[a-z-]*\.css|public\.css/.test(sheet.href || '')),
+                currentNav: current ? getComputedStyle(current).backgroundColor : '',
+                footer: getComputedStyle(footer).backgroundColor,
+                edgeDelta: Math.abs(footer.querySelector('.wrap').getBoundingClientRect().left - nav.querySelector('.container').getBoundingClientRect().left)
+            };
+        });
+        assert.equal(design.base, 'rgb(243, 244, 240)', 'Paper background on ' + route);
+        assert.match(design.sans, /Manrope/);
+        assert.match(design.display, /Instrument Serif/, 'Display face for the page title on ' + route);
+        assert.equal(design.arrows || design.award, false, 'No decorative arrows or award meta on ' + route);
+        assert.equal(design.legacy, false, 'Public pages load only the design-system stylesheet');
+        assert.ok(design.currentNav && design.currentNav !== 'rgba(0, 0, 0, 0)', 'Current page is marked in the navigation on ' + route);
+        assert.equal(design.footer, 'rgb(18, 19, 22)');
+        assert.ok(design.edgeDelta < 1, 'Footer and navigation share the grid edge');
     }
-    report.interactions.push('Editorial palette and type scale, no legacy XS, no decorative arrows or award meta, matched frames, moving grain and live reduced-motion change');
+    report.interactions.push('Light palette, display and interface faces, legacy stylesheets absent, current navigation, matched grid edges');
 }
 
 async function alignAndFit(page) {
@@ -372,47 +358,36 @@ async function alignAndFit(page) {
         await settleImages(page);
         const result = await page.evaluate(() => {
             const box = selector => document.querySelector(selector).getBoundingClientRect();
-            const grid = box('.xu-hero .xu-container');
-            const nav = box('.navbar>.container'), footer = box('.xu-footer-inner');
-            const portrait = box('.xu-hero-portrait img'), actions = box('.xu-hero-actions');
-            const hero = box('.xu-hero');
+            const wrap = box('.hero .wrap'), name = document.querySelector('.hero-name');
+            const range = document.createRange(); range.selectNodeContents(name);
+            const text = range.getBoundingClientRect();
+            const nav = box('.navbar .container'), footer = box('.site-footer .wrap');
             return {
-                viewport: innerHeight, hero: hero.bottom,
-                next: box('#selected-work').top,
-                portraitBottom: portrait.bottom, actionsBottom: actions.bottom,
-                portraitCenterError: Math.abs((portrait.left + portrait.right) / 2 - (grid.left + grid.right) / 2),
-                frameAlignError: Math.max(Math.abs(grid.left - nav.left), Math.abs(grid.left - footer.left),
-                    Math.abs(grid.right - nav.right), Math.abs(grid.right - footer.right)),
-                loadedFonts: ['Manrope','Spectral'].map(name => [...document.fonts].some(font => font.family.replaceAll('"','') === name && font.status === 'loaded')),
-                prose: getComputedStyle(document.querySelector('.xu-hero-line')).fontFamily,
-                primary: ['backgroundColor','color'].map(prop => getComputedStyle(document.querySelector('.xu-hero-actions .xu-primary'))[prop]),
-                surfaces: ['.xu-hero','#selected-work','.xu-home-writing','.xu-home-media','.xu-home-about'].map(selector => getComputedStyle(document.querySelector(selector)).backgroundColor),
+                nameSize: parseFloat(getComputedStyle(name).fontSize),
+                nameOverflow: Math.max(0, text.right - wrap.right, wrap.left - text.left - parseFloat(getComputedStyle(name).fontSize) * .06),
+                nameFill: text.width / wrap.width,
+                portraitOverlap: box('.hero-portrait').top < name.getBoundingClientRect().bottom + parseFloat(getComputedStyle(name).fontSize) * .12 && box('.hero-portrait').left < text.right,
+                frameAlignError: Math.max(Math.abs(wrap.left - nav.left), Math.abs(wrap.left - footer.left), Math.abs(wrap.right - nav.right), Math.abs(wrap.right - footer.right)),
+                clock: /^\d{2}:\d{2}$/.test(document.querySelector('.hero [data-clock]').textContent.trim()),
+                loadedFonts: ['Manrope','Instrument Serif'].map(family => [...document.fonts].some(font => font.family.replaceAll('"','') === family && font.status === 'loaded')),
                 firstPartyFonts: performance.getEntriesByType('resource').filter(resource => /\.woff2(?:\?|$)/.test(resource.name))
                     .every(resource => new URL(resource.name).origin === location.origin)
             };
         });
-        assert.ok(Math.abs(result.next - height) <= 2, 'Selected Works begins below the first view: ' + width + '×' + height);
-        assert.ok(Math.abs(result.hero - result.next) < 1 && Math.max(result.portraitBottom,result.actionsBottom) <= height,
-            'The entire hero fits the first view');
-        if (width <= 720) assert.ok(result.portraitCenterError < 1, 'Mobile portrait stays centered');
+        assert.ok(result.nameSize >= 56, 'Hero name stays display-sized: ' + width);
+        assert.ok(result.nameOverflow < 1, 'Hero name stays inside the grid: ' + width + '×' + height);
+        if (width >= 1024) assert.ok(result.nameFill > .6, 'Hero name spans the page on wide screens: ' + width);
+        assert.equal(result.portraitOverlap, false, 'Portrait clears the name: ' + width);
         assert.ok(result.frameAlignError < 1, 'Hero, navigation, and footer share both grid edges');
+        assert.equal(result.clock, true, 'Busan clock shows HH:MM');
         assert.deepEqual(result.loadedFonts, [true,true]);
-        assert.match(result.prose, /Spectral/);
-        assert.deepEqual(result.primary, ['rgb(255, 84, 156)', 'rgb(21, 11, 19)']);
         assert.equal(result.firstPartyFonts,true);
-        assert.deepEqual(result.surfaces, ['rgb(8, 9, 13)','rgb(16, 24, 39)','rgb(8, 9, 13)','rgb(16, 24, 39)','rgb(8, 9, 13)']);
         const name = `first-viewport-${width}x${height}.png`;
         await page.screenshot({path:path.join(output,name),animations:'disabled'});
         report.screenshots.push(name);
         report.firstViewports.push({width,height,...result});
     }
-    await page.setViewportSize({width:1440,height:900});
-    await openPage(page,'projects');
-    const projectRhythm = () => page.locator('#content-results > article:visible').evaluateAll(rows => rows.map(row => getComputedStyle(row).backgroundColor));
-    assert.deepEqual(await projectRhythm(), ['rgb(8, 9, 13)','rgb(16, 24, 39)','rgb(8, 9, 13)']);
-    await page.getByRole('searchbox').fill('Tailwind');
-    assert.deepEqual(await projectRhythm(), ['rgb(8, 9, 13)'], 'Search results preserve visible rhythm');
-    report.interactions.push('Six exact first viewports; hero fit, Home rhythm, centered phones, matched grid, first-party fonts, and filtered project rhythm');
+    report.interactions.push('Six first viewports: hero name fit and span, portrait clearance, matched grid, live clock, first-party fonts');
 }
 
 async function verifyPdf(context, route, expectedHash) {
@@ -432,7 +407,7 @@ async function verifyPdf(context, route, expectedHash) {
 
 async function largerText(page) {
     const targets = new Map([
-        ['', '.xu-hero-copy h1, .xu-feature-head h2, .xu-feature-head a'],
+        ['', '.hero-name, .index-head h2, .index-head a'],
         ['media', '.media-categories a']
     ]);
     for (const [route, selector] of targets) {
@@ -528,7 +503,7 @@ async function main() {
         await check('keyboard navigation and Media interactions', () => keyboardNavigation(page));
         await check('project and article search', () => collectionSearch(page));
         await check('contact access and reduced motion', () => contactAndMotion(page));
-        await check('editorial design and moving grain', () => designChecks(page));
+        await check('light index design system', () => designChecks(page));
         await check('alignment, section rhythm and exact first viewports', () => alignAndFit(page));
         await check('home and Media at 200% text size', () => largerText(page));
         await check('resume PDF', () => verifyPdf(context, 'resume/download'));
