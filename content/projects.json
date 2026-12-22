@@ -1,9 +1,9 @@
 [
   {
     "title": "XuVerse",
-    "summary": "A personal portfolio that brings software projects, writing, research, and media into one place.",
-    "home_summary": "A portfolio for software, writing, and media.",
-    "description": "Built as a PHP and MySQL portfolio with content management, project records, writing, media, a resume, and contact options. Versioned public content and one Publish workflow connect its local preview, GitHub revision, and PHP-hosted release.",
+    "summary": "This site. A PHP and MySQL portfolio for my software, writing, research and media.",
+    "home_summary": "This site, built and run by me.",
+    "description": "My portfolio, written in PHP with a MySQL-backed admin area. Public content lives in versioned files, so every change has a history, and a single publish command checks the content, pushes it to GitHub and deploys the release to the host.",
     "role": "Personal project: development and content curation",
     "technology": [
       "PHP",
@@ -15,20 +15,20 @@
     "status": "Personal project",
     "repository": "https://github.com/suiiigihub07/XuVerse",
     "live": "https://xuverse.freehosting.dev/",
-    "learning": "Connecting content, administration, responsive layouts, and deployment into one maintainable site.",
+    "learning": "Keeping a site easy to change means the content, the admin tools, the layout and the deployment all have to agree. Most of the work was making them agree.",
     "slug": "xuverse",
     "legacy_ids": [
       6
     ],
-    "image": "assets/images/public/xuverse-editorial-home.webp",
-    "image_alt": "XuVerse homepage with B K Suraj's name and portrait beside links to his work and About page.",
-    "image_caption": "XuVerse homepage — 2026"
+    "image": "assets/images/public/xuverse-darkroom-home.webp",
+    "image_alt": "XuVerse homepage: B K Suraj's name set large over a dark red glow, with his portrait in a viewfinder frame below.",
+    "image_caption": "XuVerse homepage, 2026"
   },
   {
     "title": "Lost & Found Management System",
-    "summary": "An academic web prototype for recording and finding lost items.",
-    "home_summary": "A campus lost-and-found prototype.",
-    "description": "An academic PHP and MySQL web prototype with authentication, item uploads, search, and administration. Its records and access controls support reporting and finding lost items.",
+    "summary": "A campus web app for reporting lost items and finding them again.",
+    "home_summary": "Report it, search for it, get it back.",
+    "description": "An academic prototype in PHP and MySQL, styled with Tailwind CSS. People sign in, upload a photo and details of an item, and search what others have reported; an admin view keeps the records in order.",
     "technology": [
       "PHP",
       "MySQL",
@@ -37,7 +37,7 @@
     "status": "Academic prototype",
     "repository": null,
     "live": null,
-    "learning": "Designing useful records and access controls around a simple campus problem.",
+    "learning": "A small, real problem is a good teacher. Most of the work was deciding what a record needs to say and who should be allowed to see or change it.",
     "slug": "lost-and-found",
     "legacy_ids": [
       11
@@ -48,8 +48,8 @@
   },
   {
     "title": "Hotel Reservation Manager",
-    "summary": "A C++ console project for room availability, guest records, and reservations.",
-    "description": "An object-oriented academic project using room subclasses, reservation and guest records, simulated card payment handling, and text-file persistence. It demonstrates encapsulation, inheritance, polymorphism, and composition. Payment handling is a simulation; a payment gateway and working login system are not implemented.",
+    "summary": "A C++ console program for booking rooms, keeping guest records and checking availability.",
+    "description": "An object-oriented course project. Room types are subclasses, guests and reservations are their own records, and everything is saved to text files between runs. It puts encapsulation, inheritance, polymorphism and composition to work. Card payment is only simulated; there is no real payment gateway or login system.",
     "technology": [
       "C++",
       "Object-oriented programming",
@@ -58,13 +58,14 @@
     "status": "Academic console project",
     "repository": null,
     "live": null,
-    "learning": "Turning a UML design into classes with clear responsibilities and working reservation flows.",
+    "learning": "Turning a UML diagram into classes that each do one job, then making the booking flow actually hold together.",
     "slug": "hotel-reservation-manager",
     "legacy_ids": [
       12
     ],
     "image": "assets/images/public/hotel-reservation-overview.webp",
     "image_alt": "Illustrated overview of the C++ console project showing room availability, guest records, and reservations.",
-    "image_caption": "Illustrated project overview."
+    "image_caption": "Illustrated project overview.",
+    "home_summary": "Rooms, guests and bookings in C++."
   }
 ]

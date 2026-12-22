@@ -1,14 +1,14 @@
 {
-    "content_sha256": "9e59575b0995ff53a51c19b691035864504a7c6560fd19fdc4c2acdfa9c84876",
+    "content_sha256": "a1524576e094e5c03fd165177ef2ca885ff0223cc0adcdaa780a788df3e1b0ef",
     "files": {
         "content/articles.json": "23253654e8d01f4e061ad35ee6712480d8e14c17ee0d5526f9a7c6e448247f8c",
-        "content/copy.json": "d510a8e128ad345fe305d531fb79d6e124849628d32768c456c23161de36e681",
+        "content/copy.json": "037c6031ec1262e7d7dc6271729453a884c5bc675043c648bf2cae723a8b6b6d",
         "content/links.json": "4ee74f11040be2f34eccb4ae6a174171e1eaee1202d8d9eb47005da67514cc0b",
-        "content/media.json": "24eddc486aa669676fb48cbf47586e077f1776775a75dc6686e5214d716c8dde",
+        "content/media.json": "adb33094c7a8d0679915479689b436c05edac1a9b09d9da2580bad418d10de99",
         "content/profile.json": "3370fd3ba388336c408c2e62b0e9f781b681939d8e7d0362f16eee15f2f2440d",
-        "content/projects.json": "3cb167cbd21c31d284133dd8d963f9fe1da164f4274ff85de3ddef172c0af3fe",
-        "content/published.json": "e9bdd1dde48b7c26fe94c14d3145cce2a710765a3466ffd48af19c206300a785",
-        "content/site.json": "9992f3d8d0bfcddbb8946effa0aa940b9a1bcabc308f53274cb0156d6ab51f3a",
+        "content/projects.json": "b71de11cf43e4a24c9466c175d6aa5aab01b847b89e81f362a47420ad49d87d5",
+        "content/published.json": "fd73d6ba3ac0a5c1ac92a26e0efbd2f09421e54bfb0b1a0b1311bdbfe61bf472",
+        "content/site.json": "d08d9305d8d7e6bdced124b8cc67bf6378f8e10a2a096b8d5544d4e29e8ffc26",
         "content/skills.json": "1d98ec347ddcfcaa35a642eada13d41184c1e4616a1b458f3281fc9ed33ed4e2",
         "content/writing/before-the-next-cut.md": "1490e1c84bb579702c5bf365b0a5608316c9eb1e702518989a800e7bc07588eb",
         "content/writing/kage.md": "b5e442b453fe7d7fd4fa72da91ecdf64ffb744bf4357dc4e8437b00d869a6543",
@@ -17,20 +17,20 @@
     },
     "writing": {
         "kage": {
-            "source_sha256": "2a9e50f2811f60f851b7c0e559bbc5fa94532cde11c86b81967918f24dff29ef",
-            "pdf_sha256": "d504bc31b3cf0c57893ed869da0422d55f39c05786f4df4d7e4203d0b23bf71e"
+            "source_sha256": "f971867610318ff45710a9e951bdc4c328153aba003d7c1958f86426a1c6f1c4",
+            "pdf_sha256": "81ebebc3e9fe9830e1fab24dfb6096ca9e46b59d5f336d593acc107cd3df3a1a"
         },
         "before-the-next-cut": {
-            "source_sha256": "4f6738b428eca52ed415008217d0e4c3d9c56eb5eb3c7cdc3d3bf862683e82a2",
-            "pdf_sha256": "a93236867e4b2c69129ee6215b01c2542c382f413fbff11b5d1c27d8efca4feb"
+            "source_sha256": "6b069620edda4301fa72f2d05b189b8f433deccbddaa5e52cb5d608fd10f9b70",
+            "pdf_sha256": "c86c36050ca3e5cbe8e3f643de33ba1d1e745f956abfa79821151c0a4f01fd3c"
         },
         "what-the-frame-holds": {
-            "source_sha256": "15f161807fce343938628dfb5fbb327fad6f7236e0777ed52529d9bd738e6dc2",
-            "pdf_sha256": "20f328b56c497678b743c8020295d3a25bff738111c5e91f0585ed6044b439d1"
+            "source_sha256": "e7a8c375e61bcc9f8c3f4a9d3de852ed8e42584a2ecb2e9893d6c4b135151d15",
+            "pdf_sha256": "974fa8101060a157c4a132bef300817d81223c2597baf7af593eb65f9462da6e"
         },
         "same-moment-different-meaning": {
-            "source_sha256": "e627a7e9cb57cc2d6a611daebe8b119f86d4e147ca9524c5df9437ed1fcb88dc",
-            "pdf_sha256": "16b76c7064e2c9644b034f500e341ae96d4e0c22c8728a763c223422c7d06e60"
+            "source_sha256": "bf5a19ea72b1edc0c90d134a9c31ac13b38e8fb93369edadba4936f750f05bef",
+            "pdf_sha256": "f6de4308c3d96fe0b96a7871b1d7f53b312d3797479de80b18e26fbf43745989"
         }
     }
 }

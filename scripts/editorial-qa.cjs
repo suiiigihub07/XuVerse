@@ -248,7 +248,7 @@ async function keyboardNavigation(page) {
     const tabs = page.getByRole('tab');
     const photos = tabs.filter({ hasText: /^Photographs$/ });
     const videos = tabs.filter({ hasText: /^Videos$/ });
-    const work = tabs.filter({ hasText: /^Published Work$/ });
+    const work = tabs.filter({ hasText: /^Published work$/i });
     await photos.focus();
     await page.keyboard.press('ArrowRight');
     assert.equal(await videos.getAttribute('aria-selected'), 'true');
@@ -325,7 +325,7 @@ async function designChecks(page) {
             const publicText = document.querySelector('main').innerText;
             const current = nav.querySelector('[aria-current]');
             return {
-                base: getComputedStyle(document.body).backgroundColor,
+                base: getComputedStyle(document.documentElement).backgroundColor,
                 sans: getComputedStyle(document.body).fontFamily,
                 display: getComputedStyle(document.querySelector('main h1')).fontFamily,
                 arrows: [...document.querySelectorAll('main a, .site-footer a')].some(anchor => /[→↗↓]/u.test(anchor.textContent)),
@@ -336,16 +336,16 @@ async function designChecks(page) {
                 edgeDelta: Math.abs(footer.querySelector('.wrap').getBoundingClientRect().left - nav.querySelector('.container').getBoundingClientRect().left)
             };
         });
-        assert.equal(design.base, 'rgb(243, 244, 240)', 'Paper background on ' + route);
+        assert.equal(design.base, 'rgb(11, 8, 8)', 'Darkroom background on ' + route);
         assert.match(design.sans, /Manrope/);
         assert.match(design.display, /Instrument Serif/, 'Display face for the page title on ' + route);
         assert.equal(design.arrows || design.award, false, 'No decorative arrows or award meta on ' + route);
         assert.equal(design.legacy, false, 'Public pages load only the design-system stylesheet');
         assert.ok(design.currentNav && design.currentNav !== 'rgba(0, 0, 0, 0)', 'Current page is marked in the navigation on ' + route);
-        assert.equal(design.footer, 'rgb(18, 19, 22)');
+        assert.equal(design.footer, 'rgb(18, 13, 12)');
         assert.ok(design.edgeDelta < 1, 'Footer and navigation share the grid edge');
     }
-    report.interactions.push('Light palette, display and interface faces, legacy stylesheets absent, current navigation, matched grid edges');
+    report.interactions.push('Darkroom palette, display and interface faces, legacy stylesheets absent, current navigation, matched grid edges');
 }
 
 async function alignAndFit(page) {
@@ -503,7 +503,7 @@ async function main() {
         await check('keyboard navigation and Media interactions', () => keyboardNavigation(page));
         await check('project and article search', () => collectionSearch(page));
         await check('contact access and reduced motion', () => contactAndMotion(page));
-        await check('light index design system', () => designChecks(page));
+        await check('darkroom design system', () => designChecks(page));
         await check('alignment, section rhythm and exact first viewports', () => alignAndFit(page));
         await check('home and Media at 200% text size', () => largerText(page));
         await check('resume PDF', () => verifyPdf(context, 'resume/download'));

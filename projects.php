@@ -35,7 +35,7 @@ xuverse_public_start($site['projects_page_heading'], $copy['projects_intro'], 'p
             <article class="case" data-search="<?= e(implode(' ', $searchTerms)) ?>">
                 <a class="case-link" href="<?= e(xuverse_url('projects/' . $item['slug'])) ?>" aria-labelledby="<?= e('project-title-' . $item['slug']) ?>">
                     <?php if ($image): ?>
-                    <figure class="case-image">
+                    <figure class="case-image frame xu-image-reveal">
                         <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 760px) 90vw, 46vw') ?> alt="<?= e($item['image_alt'] ?? '') ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
                     </figure>
                     <?php endif; ?>

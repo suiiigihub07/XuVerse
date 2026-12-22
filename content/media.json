@@ -4,7 +4,7 @@
         "type": "video",
         "url": "https://www.youtube.com/watch?v=ItV0DbEebzg",
         "poster": "assets/images/public/video-global-college-2026.webp",
-        "summary": "Selected university promotional media work.",
+        "summary": "A promotional video for Dong-Eui Global College.",
         "credit_note": "Individual production credits are not confirmed.",
         "slug": "global-college-2026",
         "legacy_ids": [
@@ -16,7 +16,7 @@
         "type": "video",
         "url": "https://www.youtube.com/watch?v=xCaKYaSjlq0",
         "poster": "assets/images/public/video-promotional-competition.webp",
-        "summary": "University promotional competition entry.",
+        "summary": "An entry in Dong-Eui University's promotional video competition.",
         "slug": "promotional-competition",
         "legacy_ids": [
             2
@@ -27,7 +27,7 @@
         "type": "video",
         "url": "https://www.youtube.com/watch?v=vPs7_L4hYEQ",
         "poster": "assets/images/public/video-daam-introduction.webp",
-        "summary": "Introduction to the DAAM student club.",
+        "summary": "A short introduction to DAAM, the student club I founded.",
         "slug": "daam-introduction",
         "legacy_ids": [
             3
@@ -36,7 +36,7 @@
     {
         "title": "Mirror portrait",
         "type": "photograph",
-        "summary": "A portrait reflected in a mirror.",
+        "summary": "A self-portrait, caught in a mirror.",
         "image": "assets/images/public/mirror-portrait.webp",
         "alt": "B K Suraj taking a mirror portrait, wearing a dark shirt with white lines.",
         "slug": "mirror-portrait",

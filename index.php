@@ -3,14 +3,29 @@ require_once 'includes/content.php';
 
 $copy = xuverse_content('copy');
 $site = xuverse_content('site');
-$video = xuverse_find_public('media', $site['featured_video']);
 $projects = xuverse_published('projects');
 usort($projects, fn ($a, $b) => ($b['slug'] === $site['featured_project']) <=> ($a['slug'] === $site['featured_project']));
 $articles = xuverse_published('articles');
 usort($articles, fn ($a, $b) => ($b['slug'] === $site['featured_article']) <=> ($a['slug'] === $site['featured_article']));
 $portrait = $site['portrait'];
-$portraitSizes = '(max-width: 720px) 40vw, 260px';
+$portraitSizes = '(max-width: 600px) 52vw, 280px';
 $busanNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul'));
+
+// One strip for everything visual: videos first, then photographs, then published card sets.
+$frames = [];
+foreach (xuverse_published('media') as $item) {
+    $isVideo = ($item['type'] ?? '') === 'video';
+    $image = $isVideo ? ($item['poster'] ?? '') : ($item['image'] ?? '');
+    if ($image === '') continue;
+    $frames[] = ['title' => $item['title'], 'image' => $image, 'kind' => $isVideo ? 'Video' : 'Photograph',
+        'url' => ($isVideo ? 'videos/' : 'photos/') . $item['slug'], 'tall' => !$isVideo, 'video' => $isVideo, 'order' => $isVideo ? 0 : 1];
+}
+foreach (xuverse_published('published') as $post) {
+    if (empty($post['cards'][0])) continue;
+    $frames[] = ['title' => $post['title'], 'image' => $post['cards'][0], 'kind' => 'Card news',
+        'url' => 'photos/' . $post['slug'], 'tall' => true, 'video' => false, 'order' => 2];
+}
+usort($frames, fn ($a, $b) => $a['order'] <=> $b['order']);
 
 xuverse_public_start($site['home_title'], $copy['hero_intro']);
 ?>
@@ -21,7 +36,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
             <span><?= e($site['headline']) ?></span>
             <span class="clock"><?= e(explode(',', $copy['location'])[0]) ?> <time data-clock datetime="<?= e($busanNow->format(DATE_ATOM)) ?>"><?= e($busanNow->format('H:i')) ?></time> KST</span>
         </p>
-        <h1 id="home-title" class="hero-name"><?= e($copy['name']) ?></h1>
+        <h1 id="home-title" class="hero-name"><?php foreach (preg_split('/\s+/', trim($copy['name'])) as $i => $word): ?><?= $i ? ' ' : '' ?><span class="w"><?= e($word) ?></span><?php endforeach; ?></h1>
         <div class="hero-foot">
             <div class="hero-copy">
                 <p class="hero-line"><?= e($copy['hero_headline']) ?></p>
@@ -30,7 +45,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
                     <a class="xu-link" href="<?= e(xuverse_url('about')) ?>"><?= e($copy['hero_about_action']) ?></a>
                 </div>
             </div>
-            <figure class="hero-portrait">
+            <figure class="hero-portrait frame xu-image-reveal">
                 <picture>
                     <?= xuverse_avif_source($portrait, $portraitSizes) ?>
                     <img src="<?= e(xuverse_asset($portrait)) ?>" <?= xuverse_image_attributes($portrait) ?> <?= xuverse_responsive_image_attributes($portrait, $portraitSizes) ?> alt="<?= e($site['portrait_alt']) ?>" fetchpriority="high" decoding="async">
@@ -44,13 +59,16 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
 <section id="selected-work" class="index-section" aria-labelledby="work-title">
     <div class="wrap">
         <header class="index-head">
-            <h2 id="work-title"><?= e($site['featured_heading']) ?></h2>
+            <h2 id="work-title"><?= e($site['featured_heading']) ?><sup><?= count($projects) ?></sup></h2>
             <a class="xu-link" href="<?= e(xuverse_url('projects')) ?>"><?= e(xuverse_site_label('home_all_projects', 'All projects')) ?></a>
         </header>
         <ul class="rows" data-preview-list>
             <?php foreach ($projects as $project): ?>
             <li>
                 <a class="row row-work" href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>"<?= !empty($project['image']) ? ' data-preview="' . e(xuverse_asset($project['image'])) . '"' : '' ?>>
+                    <?php if (!empty($project['image'])): ?>
+                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '88px') ?> alt="" loading="lazy" decoding="async"></span>
+                    <?php endif; ?>
                     <span class="row-title"><?= e($project['title']) ?></span>
                     <span class="row-desc"><?= e(($project['home_summary'] ?? '') ?: $project['summary']) ?></span>
                     <span class="row-meta"><?= e($project['status'] ?? '') ?></span>
@@ -66,8 +84,8 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
 <section class="index-section" aria-labelledby="home-writing-title">
     <div class="wrap">
         <header class="index-head">
-            <h2 id="home-writing-title"><?= e(xuverse_site_label('home_writing_title', 'Writing & Research')) ?></h2>
-            <a class="xu-link" href="<?= e(xuverse_url('articles')) ?>"><?= e(xuverse_site_label('home_all_articles', 'All articles')) ?></a>
+            <h2 id="home-writing-title"><?= e(xuverse_site_label('home_writing_title', 'Writing')) ?><sup><?= count($articles) ?></sup></h2>
+            <a class="xu-link" href="<?= e(xuverse_url('articles')) ?>"><?= e(xuverse_site_label('home_all_articles', 'All writing')) ?></a>
         </header>
         <ul class="rows">
             <?php foreach ($articles as $article): ?>
@@ -76,7 +94,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
                     <span class="row-title"><?= e($article['title']) ?></span>
                     <span class="row-desc"><?= e($article['subtitle'] ?? '') ?></span>
                     <span class="row-meta"><?= e($article['category'] ?? $article['type'] ?? '') ?></span>
-                    <span class="row-date"><?= e($article['date_display'] ?? '') ?></span>
+                    <span class="row-date"><?= !empty($article['reading_time_minutes']) ? e($article['reading_time_minutes'] . ' min') : e($article['date_display'] ?? '') ?></span>
                 </a>
             </li>
             <?php endforeach; ?>
@@ -85,26 +103,32 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
 </section>
 <?php endif; ?>
 
-<?php if ($video): ?>
+<?php if ($frames): ?>
 <section class="index-section" aria-labelledby="home-media-title">
     <div class="wrap">
         <header class="index-head">
-            <h2 id="home-media-title"><?= e(xuverse_site_label('home_media_title', 'Featured Media')) ?></h2>
-            <a class="xu-link" href="<?= e(xuverse_url('media')) ?>"><?= e(xuverse_site_label('home_explore_media', 'Explore media')) ?></a>
-        </header>
-        <div class="feature-media">
-            <?php if (!empty($video['poster'])): ?>
-            <a class="feature-poster" href="<?= e(xuverse_url('videos/' . $video['slug'])) ?>" aria-label="<?= e(xuverse_site_label('home_watch_video', 'Watch') . ' ' . $video['title']) ?>">
-                <img src="<?= e(xuverse_asset($video['poster'])) ?>" <?= xuverse_image_attributes($video['poster']) ?> alt="" loading="lazy" decoding="async">
-                <span class="play-mark" aria-hidden="true"></span>
-            </a>
-            <?php endif; ?>
-            <div class="feature-copy">
-                <h3><a href="<?= e(xuverse_url('videos/' . $video['slug'])) ?>"><?= e($video['title']) ?></a></h3>
-                <?php if (!empty($video['summary'])): ?><p><?= e($video['summary']) ?></p><?php endif; ?>
+            <h2 id="home-media-title"><?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?><sup><?= count($frames) ?></sup></h2>
+            <div class="sheet-head-actions">
+                <a class="xu-link" href="<?= e(xuverse_url('media')) ?>"><?= e(xuverse_site_label('home_explore_media', 'All media')) ?></a>
+            <div class="sheet-controls" data-sheet-controls hidden>
+                <button type="button" data-sheet-step="-1" aria-label="Scroll back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+                <button type="button" data-sheet-step="1" aria-label="Scroll forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
             </div>
-        </div>
+            </div>
+        </header>
     </div>
+    <ul class="sheet" data-sheet tabindex="0" role="region" aria-label="<?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?>">
+            <?php foreach ($frames as $frame): ?>
+            <li<?= $frame['tall'] ? ' class="is-tall"' : '' ?>>
+                <a class="sheet-link" href="<?= e(xuverse_url($frame['url'])) ?>">
+                    <div class="frame xu-image-reveal">
+                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
+                    </div>
+                    <div class="sheet-copy"><h3><?= e($frame['title']) ?></h3><span><?= e($frame['kind']) ?></span></div>
+                </a>
+            </li>
+            <?php endforeach; ?>
+    </ul>
 </section>
 <?php endif; ?>
 
@@ -113,6 +137,9 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
         <h2 id="home-about-title"><?= e(xuverse_site_label('about_title', 'About')) ?></h2>
         <div>
             <p class="statement-text"><?= e($copy['about']) ?></p>
+            <?php if (!empty($copy['current_focus'])): ?>
+            <p class="statement-now"><strong><?= e(xuverse_site_label('about_focus_title', 'Right now')) ?></strong><span><?= e($copy['current_focus']) ?></span></p>
+            <?php endif; ?>
             <a class="xu-link" href="<?= e(xuverse_url('about')) ?>"><?= e($copy['hero_about_action']) ?></a>
         </div>
     </div>

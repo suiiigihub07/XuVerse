@@ -29,7 +29,11 @@ $footerSocials = [
         <div class="footer-top">
             <h2 class="footer-title"><a href="<?= e(xuverse_url('contact')) ?>"><?= e($footerCopy['contact_heading']) ?></a></h2>
             <?php if (!empty($footerLinks['email'])): ?>
-            <a class="footer-mail" href="<?= e($footerLinks['email']) ?>"><?= e(substr($footerLinks['email'], 7)) ?></a>
+            <div class="footer-mail-row">
+                <a class="footer-mail" href="<?= e($footerLinks['email']) ?>"><?= e(substr($footerLinks['email'], 7)) ?></a>
+                <button type="button" class="footer-copy" data-copy-email="<?= e(substr($footerLinks['email'], 7)) ?>" hidden><?= e(xuverse_site_label('contact_copy_email', 'Copy address')) ?></button>
+            </div>
+            <p class="mail-status" role="status"></p>
             <?php endif; ?>
         </div>
         <?php endif; ?>
