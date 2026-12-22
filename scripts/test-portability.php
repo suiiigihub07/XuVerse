@@ -34,4 +34,6 @@ try {
     xuverse_delete_uploaded_file('tmp/' . basename($sentinel));
     check(is_file($sentinel), 'upload deletion cannot escape uploads');
 } finally { unlink($sentinel); }
+check(xuverse_excerpt('hello world foo bar', 12) === "hello world\u{2026}", 'excerpt keeps a word that ends at the cut');
+check(xuverse_excerpt('hello world foo bar', 10) === "hello\u{2026}", 'excerpt drops a cut word and ends in an ellipsis');
 echo "Portability checks complete.\n";

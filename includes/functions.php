@@ -33,9 +33,12 @@ function xuverse_excerpt($text, $length = 180)
         ? mb_substr($clean, 0, $length - 1, 'UTF-8')
         : substr($clean, 0, $length - 1);
 
-    // Finish on a whole word where there is one.
-    $whole = preg_replace('/\s+\S*$/u', '', $excerpt);
-    $excerpt = $whole === null || $whole === '' ? $excerpt : $whole;
+    // Finish on a whole word where there is one. $clean only has plain spaces,
+    // so a space right after the cut means the last word is already complete.
+    if (substr($clean, strlen($excerpt), 1) !== ' ') {
+        $whole = preg_replace('/\s+\S*$/u', '', $excerpt);
+        $excerpt = $whole === null || $whole === '' ? $excerpt : $whole;
+    }
 
     return rtrim($excerpt, " \t\n,;:.") . '…';
 }
