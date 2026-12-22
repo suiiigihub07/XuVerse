@@ -11,11 +11,18 @@ $isAdminArea = strpos($currentScript, '/admin/') !== false;
 $navUser = null;
 
 if (isset($_SESSION['user_id'])) {
-    $userId = (int)$_SESSION['user_id'];
-    $stmt = $conn->prepare("SELECT full_name, avatar_path FROM users WHERE id=? LIMIT 1");
-    $stmt->bind_param("i", $userId);
-    $stmt->execute();
-    $navUser = $stmt->get_result()->fetch_assoc();
+    // Public pages connect only here, and only for a signed-in owner. The menu falls
+    // back to the session name if the account cannot be read.
+    try {
+        $userId = (int)$_SESSION['user_id'];
+        $navConn = $conn ?? xuverse_database_connect(3);
+        $stmt = $navConn->prepare("SELECT full_name, avatar_path FROM users WHERE id=? LIMIT 1");
+        $stmt->bind_param("i", $userId);
+        $stmt->execute();
+        $navUser = $stmt->get_result()->fetch_assoc();
+    } catch (Throwable $error) {
+        error_log('XuVerse account menu could not read the database (' . get_class($error) . ').');
+    }
 }
 
 $profileName = $navUser['full_name'] ?? ($_SESSION['name'] ?? 'Admin');
