@@ -174,17 +174,36 @@ def stage(host,revision,fail_after=0):
     host.put(target+'/.ready',revision.encode())
     return manifest
 
+def committed_routers(revision):
+    # Every router this repository shipped, up to and including the deployed revision.
+    commits=run('git','rev-list','--full-history',revision,'--','scripts/release-router.php',capture=True).splitlines()
+    present=[commit for commit in commits if run('git','ls-tree',commit,'--','scripts/release-router.php',capture=True)]
+    return {blob(commit,'scripts/release-router.php') for commit in present}
+
+def check_router(host,revision):
+    # An active router may be replaced only when its exact bytes are recoverable from Git.
+    existing=host.read(host.root+'/xuverse-release.php')
+    active=(host.read(host.root+'/.xuverse-active') or b'').decode().strip()
+    if existing is not None and active and existing not in committed_routers(revision):
+        raise RuntimeError('The router on the host is not a version from this repository; it was left unchanged. '
+                           'SHA-256 '+hashlib.sha256(existing).hexdigest())
+    return existing
+
 def install_router(host,revision):
     # Both files are staged and read back before the atomic routing switch.
     router=blob(revision,'scripts/release-router.php')
-    existing=host.read(host.root+'/xuverse-release.php')
-    if existing is not None and existing!=router:
-        active=(host.read(host.root+'/.xuverse-active') or b'').decode().strip()
-        if active: raise RuntimeError('Router upgrade needs separate review; existing active router left unchanged')
-        # Initial routing has not been accepted; original root code is still active.
-        host.put(host.root+'/xuverse-release.php',router)
-    if existing is None: host.put(host.root+'/xuverse-release.php',router)
-    if host.read(host.root+'/xuverse-release.php')!=router: raise RuntimeError('Router upload mismatch')
+    existing=check_router(host,revision)
+    if existing!=router:
+        live=host.root+'/xuverse-release.php'; upcoming=host.root+'/.xuverse-router-next'
+        host.put(upcoming,router)
+        if host.read(upcoming)!=router: raise RuntimeError('Router upload mismatch')
+        host.ftp.rename(upcoming,live)
+        if host.read(live)!=router:
+            if existing is None: raise RuntimeError('Router verification failed')
+            host.put(live,existing)
+            if host.read(live)!=existing: raise RuntimeError('Router verification failed and the earlier router could not be restored')
+            raise RuntimeError('Router verification failed; earlier router restored')
+        print('Router updated' if existing is not None else 'Router installed',flush=True)
     rules=blob(revision,'scripts/hosting.htaccess')
     old=host.read(host.root+'/.htaccess')
     if old!=rules:
@@ -273,6 +292,10 @@ def main():
                 else: host.backup_runtime(backup)
             else:
                 backup.mkdir(parents=True,exist_ok=True); (backup/'previous-release.txt').write_text(previous+'\n')
+                installed=host.read(host.root+'/xuverse-release.php')
+                if installed is not None: (backup/'xuverse-release.php').write_bytes(installed)
+                print('Private copy of the active router:',backup,flush=True)
+            check_router(host,revision) # Stop before the long upload if the router cannot be updated.
             stage(host,revision,args.fail_after); install_router(host,revision); host.pointer(revision)
         receipt={'revision':revision,'previous_revision':previous,'activated_at':datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='seconds'),'content_sha256':json.loads(blob(revision,'content/manifest.json'))['content_sha256'],'activation':'FTPS pointer read-back passed','live_http_verification':'pending browser acceptance'}
         (ROOT/'output').mkdir(exist_ok=True); (ROOT/'output/publish-receipt.json').write_text(json.dumps(receipt,indent=2))
