@@ -47,7 +47,7 @@ class Connection:
             return self.server.files[path]
         try: data = self.run('read', action)
         except ConnectionError:
-            callback(self.server.files[path][:3]) # Part of the file arrives before the drop.
+            callback(self.server.files.get(path, b'')[:3]) # Part of the file arrives before the drop.
             raise
         callback(data)
     def delete(self, path):
@@ -85,6 +85,12 @@ class ConnectionTest(unittest.TestCase):
     def test_missing_file_is_still_reported_as_missing(self):
         self.assertIsNone(publish.Host(CONFIG).read('/htdocs/none'))
         self.assertEqual(self.server.logins, 1)
+
+    def test_missing_file_is_reported_after_a_dropped_read(self):
+        host = publish.Host(CONFIG)
+        self.server.fail('read')
+        self.assertIsNone(host.read('/htdocs/none'))
+        self.assertEqual(self.server.logins, 2)
 
     def test_dropped_upload_is_retried(self):
         for command in ('mkd', 'store', 'rename'):
