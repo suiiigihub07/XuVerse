@@ -6,6 +6,7 @@ import argparse, contextlib, datetime, ftplib, hashlib, io, json, os, re, ssl, s
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import threading
 import secrets
+import time
 
 ROOT = Path(__file__).resolve().parents[1]
 PHP = os.environ.get('XUVERSE_PHP', r'C:\xampp\php\php.exe' if os.name == 'nt' else 'php')
@@ -86,25 +87,54 @@ def assert_public_paths(names):
         if name.startswith(('assets/', 'admin/')) and blocked.search(name):
             raise RuntimeError('Public asset or admin route is blocked by hosting privacy rules: ' + name)
 
+ATTEMPTS = 5 # Tries per host operation before a dropped connection stops Publish.
+UPLOADS = 2 # The free host resets connections more often with more parallel transfers.
+
+def dropped(error):
+    # Refused logins, missing files and untrusted certificates are answers, not drops.
+    if isinstance(error,ssl.SSLCertVerificationError): return False
+    if isinstance(error,ftplib.error_temp): return str(error)[:3] in {'421','425','426'}
+    return isinstance(error,(OSError,EOFError))
+
 class Host:
     def __init__(self,config):
-        self.config=config
-        self.ftp=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45)
-        self.ftp.connect(config.get('connect_ip',config['host']),21)
-        self.ftp.host=config['host'] # TLS SNI/hostname validation still uses the documented hostname.
-        self.ftp.login(config['user'],config['password']); self.ftp.prot_p()
-        self.root=config['root'].rstrip('/'); self.dirs=set()
+        self.config=config; self.root=config['root'].rstrip('/'); self.ftp=None
+        self.persist(lambda: None)
+    def connect(self):
+        ftp=ftplib.FTP_TLS(context=ssl.create_default_context(),timeout=45)
+        try:
+            ftp.connect(self.config.get('connect_ip',self.config['host']),21)
+            ftp.host=self.config['host'] # TLS SNI/hostname validation still uses the documented hostname.
+            ftp.login(self.config['user'],self.config['password']); ftp.prot_p()
+        except Exception:
+            ftp.close(); raise
+        self.ftp=ftp; self.dirs=set()
+    def persist(self,action):
+        # Runs one operation, reconnecting and repeating it if the host drops the connection.
+        for attempt in range(1,ATTEMPTS+1):
+            try:
+                if self.ftp is None: self.connect()
+                return action()
+            except Exception as error:
+                if not dropped(error): raise
+                if self.ftp is not None: self.ftp.close(); self.ftp=None
+                if attempt==ATTEMPTS: raise
+                print('Host dropped the connection; retrying',attempt,'of',ATTEMPTS-1,flush=True)
+                time.sleep(2**attempt)
     def close(self):
         with contextlib.suppress(Exception): self.ftp.quit()
+        self.ftp=None
     def reconnect(self):
-        self.close(); self.__init__(self.config)
+        self.close(); self.persist(lambda: None)
     def read(self,path):
-        b=io.BytesIO()
-        try: self.ftp.retrbinary('RETR '+path,b.write)
-        except ftplib.error_perm as e:
-            if str(e).startswith('550'): return None
-            raise
-        return b.getvalue()
+        def action():
+            b=io.BytesIO()
+            try: self.ftp.retrbinary('RETR '+path,b.write)
+            except ftplib.error_perm as e:
+                if str(e).startswith('550'): return None
+                raise
+            return b.getvalue()
+        return self.persist(action)
     def mkdir(self,path):
         if path in self.dirs: return
         parent=str(PurePosixPath(path).parent)
@@ -114,14 +144,29 @@ class Host:
             old=self.ftp.pwd(); self.ftp.cwd(path); self.ftp.cwd(old)
         self.dirs.add(path)
     def put(self,path,content):
-        parent=str(PurePosixPath(path).parent)
-        self.mkdir(parent)
-        temporary=parent+'/.xuverse-upload-'+secrets.token_hex(12)
-        self.ftp.storbinary('STOR '+temporary,io.BytesIO(content))
-        self.ftp.rename(temporary,path)
+        parent=str(PurePosixPath(path).parent); unfinished=[]
+        def action():
+            while unfinished: # Left by an attempt that was cut off; already gone if its rename succeeded.
+                with contextlib.suppress(ftplib.error_perm): self.ftp.delete(unfinished[-1])
+                unfinished.pop()
+            self.mkdir(parent)
+            temporary=parent+'/.xuverse-upload-'+secrets.token_hex(12)
+            unfinished.append(temporary)
+            self.ftp.storbinary('STOR '+temporary,io.BytesIO(content))
+            self.ftp.rename(temporary,path)
+        self.persist(action)
+    def rename(self,source,target):
+        attempts=[]
+        def action():
+            attempts.append(source)
+            try: self.ftp.rename(source,target)
+            except ftplib.error_perm:
+                # A drop can hide a rename that worked; then the source no longer exists.
+                if len(attempts)==1 or self.read(source) is not None: raise
+        self.persist(action)
     def pointer(self,revision):
         tmp=self.root+'/.xuverse-active-next'
-        self.put(tmp,(revision+'\n').encode()); self.ftp.rename(tmp,self.root+'/.xuverse-active')
+        self.put(tmp,(revision+'\n').encode()); self.rename(tmp,self.root+'/.xuverse-active')
         if self.read(self.root+'/.xuverse-active').decode().strip()!=revision: raise RuntimeError('Pointer verification failed')
     def backup_runtime(self,destination):
         destination.mkdir(parents=True,exist_ok=True)
@@ -130,7 +175,7 @@ class Host:
             if data is not None: (destination/name).write_bytes(data)
         def copy_tree(remote,local):
             local.mkdir(parents=True,exist_ok=True)
-            for name,info in self.ftp.mlsd(remote):
+            for name,info in self.persist(lambda: list(self.ftp.mlsd(remote))):
                 if name in {'.','..'}: continue
                 if info['type']=='dir': copy_tree(remote+'/'+name,local/name)
                 elif info['type']=='file': (local/name).write_bytes(self.read(remote+'/'+name))
@@ -162,7 +207,7 @@ def stage(host,revision,fail_after=0):
             with lock: connections.append(local.connection)
         return upload_one(local.connection,name)
     try:
-        with ThreadPoolExecutor(max_workers=4) as pool:
+        with ThreadPoolExecutor(max_workers=UPLOADS) as pool:
             futures=[pool.submit(upload,name) for name in names]
             for i,future in enumerate(as_completed(futures),1):
                 name,digest=future.result(); manifest['files'][name]=digest
@@ -185,7 +230,7 @@ def check_router(host,revision):
     existing=host.read(host.root+'/xuverse-release.php')
     active=(host.read(host.root+'/.xuverse-active') or b'').decode().strip()
     if existing is not None and active and existing not in committed_routers(revision):
-        raise RuntimeError('The router on the host is not a version from this repository; it was left unchanged. '
+        raise RuntimeError('The router on the host is not in the history of the revision being published; it was left unchanged. '
                            'SHA-256 '+hashlib.sha256(existing).hexdigest())
     return existing
 
@@ -197,7 +242,7 @@ def install_router(host,revision):
         live=host.root+'/xuverse-release.php'; upcoming=host.root+'/.xuverse-router-next'
         host.put(upcoming,router)
         if host.read(upcoming)!=router: raise RuntimeError('Router upload mismatch')
-        host.ftp.rename(upcoming,live)
+        host.rename(upcoming,live)
         if host.read(live)!=router:
             if existing is None: raise RuntimeError('Router verification failed')
             host.put(live,existing)
@@ -211,7 +256,7 @@ def install_router(host,revision):
         host.put(host.root+'/.htaccess-next',rules)
         if host.read(host.root+'/.htaccess-next')!=rules: raise RuntimeError('Routing upload mismatch')
         # Until pointer activation, router serves the original root code.
-        host.ftp.rename(host.root+'/.htaccess-next',host.root+'/.htaccess')
+        host.rename(host.root+'/.htaccess-next',host.root+'/.htaccess')
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('--message',default='Publish XuVerse content'); p.add_argument('--prepare',action='store_true'); p.add_argument('--deploy',metavar='REVISION'); p.add_argument('--rollback',metavar='REVISION'); p.add_argument('--fail-after',type=int,default=0); p.add_argument('--config',type=Path,default=DEFAULT_CONFIG); p.add_argument('--reuse-backup',type=Path); args=p.parse_args()
@@ -276,7 +321,7 @@ def main():
                 name,digest=item; actual=local.connection.read(host.root+'/.xuverse-releases/'+revision+'/'+name)
                 if actual is None or hashlib.sha256(actual).hexdigest()!=digest: raise RuntimeError('Rollback target hash mismatch')
             try:
-                with ThreadPoolExecutor(max_workers=4) as pool: list(pool.map(verify,manifest['files'].items()))
+                with ThreadPoolExecutor(max_workers=UPLOADS) as pool: list(pool.map(verify,manifest['files'].items()))
             finally:
                 for connection in connections: connection.close()
             host.reconnect()
