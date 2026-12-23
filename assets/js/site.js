@@ -1,4 +1,4 @@
-/* Public-site details: Busan clock, safelight glow, media strip, copy feedback, article section list. */
+/* Public-site details: Busan clock, safelight glow, copy feedback, article section list. */
 (() => {
   'use strict';
 
@@ -54,28 +54,6 @@
   // Coming back restores the page as it was left, so clear the name for the next choice.
   addEventListener('pageshow', event => {
     if (event.persisted) document.querySelectorAll('[data-morph] img, .project-hero').forEach(element => { element.style.viewTransitionName = ''; });
-  });
-
-  // Media strip: step one frame at a time; buttons only appear when there is more to see.
-  document.querySelectorAll('[data-sheet]').forEach(sheet => {
-    const controls = sheet.closest('section')?.querySelector('[data-sheet-controls]');
-    if (!controls) return;
-    const [back, forward] = controls.querySelectorAll('[data-sheet-step]');
-    const sync = () => {
-      const max = sheet.scrollWidth - sheet.clientWidth;
-      controls.hidden = max < 4;
-      back.disabled = sheet.scrollLeft < 4;
-      forward.disabled = sheet.scrollLeft > max - 4;
-    };
-    [back, forward].forEach(button => {
-      button.addEventListener('click', () => {
-        const step = sheet.firstElementChild?.getBoundingClientRect().width || sheet.clientWidth * .8;
-        sheet.scrollBy({ left: Number(button.dataset.sheetStep) * (step + 24), behavior: calm ? 'auto' : 'smooth' });
-      });
-    });
-    sheet.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-    addEventListener('resize', sync);
-    sync();
   });
 
   // The copy button says what happened, then goes back to its label.

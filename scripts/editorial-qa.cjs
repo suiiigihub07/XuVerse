@@ -356,7 +356,7 @@ async function designChecks(page) {
         assert.equal(design.arrows || design.award, false, 'No decorative arrows or award meta on ' + route);
         assert.equal(design.legacy, false, 'Public pages load only the design-system stylesheet');
         assert.ok(design.currentNav && design.currentNav !== 'rgba(0, 0, 0, 0)', 'Current page is marked in the navigation on ' + route);
-        assert.equal(design.footer, 'rgb(18, 13, 12)');
+        assert.equal(design.footer, route ? 'rgb(18, 13, 12)' : 'rgb(11, 8, 8)');
         assert.ok(design.edgeDelta < 1, 'Footer and navigation share the grid edge');
     }
     report.interactions.push('Darkroom palette, display and interface faces, legacy stylesheets absent, current navigation, matched grid edges');
@@ -381,7 +381,12 @@ async function alignAndFit(page) {
                 nameOverflow: Math.max(0, text.right - wrap.right, wrap.left - text.left - parseFloat(getComputedStyle(name).fontSize) * .06),
                 nameFill: text.width / wrap.width,
                 actionsBottom: box('.hero-actions').bottom,
-                portraitOverlap: box('.hero-portrait').top < name.getBoundingClientRect().bottom + parseFloat(getComputedStyle(name).fontSize) * .12 && box('.hero-portrait').left < text.right,
+                eyesHidden: (() => {
+                    // Eyes sit 30% down the photograph; work out where that lands after the picture is cropped to fit.
+                    const img = document.querySelector('.hero-print'), area = img.getBoundingClientRect();
+                    const full = Math.max(area.width * img.naturalHeight / img.naturalWidth, area.height);
+                    return area.top - (full - area.height) * .24 + full * .3 > name.getBoundingClientRect().top;
+                })(),
                 frameAlignError: Math.max(Math.abs(wrap.left - nav.left), Math.abs(wrap.left - footer.left), Math.abs(wrap.right - nav.right), Math.abs(wrap.right - footer.right)),
                 clock: /^\d{2}:\d{2}$/.test(document.querySelector('.hero [data-clock]').textContent.trim()),
                 loadedFonts: ['Manrope','Instrument Serif'].map(family => [...document.fonts].some(font => font.family.replaceAll('"','') === family && font.status === 'loaded')),
@@ -392,8 +397,8 @@ async function alignAndFit(page) {
         assert.ok(result.nameSize >= 56, 'Hero name stays display-sized: ' + width);
         assert.ok(result.nameOverflow < 1, 'Hero name stays inside the grid: ' + width + '×' + height);
         if (width >= 1024) assert.ok(result.nameFill > .6, 'Hero name spans the page on wide screens: ' + width);
-        if (width >= 1024) assert.ok(result.actionsBottom <= height, 'Introduction and button fit the first view: ' + width + '×' + height);
-        assert.equal(result.portraitOverlap, false, 'Portrait clears the name: ' + width);
+        if (width !== 320) assert.ok(result.actionsBottom <= height, 'Introduction and button fit the first view: ' + width + '×' + height);
+        assert.equal(result.eyesHidden, false, 'The name never covers the eyes in the photograph: ' + width);
         assert.ok(result.frameAlignError < 1, 'Hero, navigation, and footer share both grid edges');
         assert.equal(result.clock, true, 'Busan clock shows HH:MM');
         assert.deepEqual(result.loadedFonts, [true,true]);
@@ -403,7 +408,7 @@ async function alignAndFit(page) {
         report.screenshots.push(name);
         report.firstViewports.push({width,height,...result});
     }
-    report.interactions.push('Seven first viewports: hero name fit and span, introduction above the fold on wide screens, portrait clearance, matched grid, live clock, first-party fonts');
+    report.interactions.push('Seven first viewports: hero name fit and span, introduction above the fold, face left clear, matched grid, live clock, first-party fonts');
 }
 
 async function verifyPdf(context, route, expectedHash) {
@@ -423,7 +428,7 @@ async function verifyPdf(context, route, expectedHash) {
 
 async function largerText(page) {
     const targets = new Map([
-        ['', '.hero-name, .index-head h2, .index-head a'],
+        ['', '.hero-name, .manifesto-text, .reel-head h2, .reel-head a, .essay-title'],
         ['media', '.media-categories a']
     ]);
     for (const [route, selector] of targets) {
