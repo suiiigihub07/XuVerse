@@ -13,7 +13,7 @@ Open **Dashboard → Website content** on either localhost or the hosted site. O
 
 Draft entries remain local and are excluded from public pages and PDF generation. Publish stops before any Git push or hosting transfer if a canonical article, project, media or Published entry is still a draft. It checks again after building and rejects concurrent source changes around staging and committing. Review drafts for publication, or preserve unfinished material in a private backup outside `content/` before publishing. Saving locally does not set a publication timestamp.
 
-`--prepare` runs validation and stages the allowed changes without committing, pushing or deploying. Review `git diff --cached` before publishing. The optional `scripts/Publish.ps1` wrapper calls the same Python command on systems that allow PowerShell scripts. This workstation blocks PowerShell scripts; use the Python command without changing that policy. Unrelated presentation files are never staged by Publish. A push or upload failure stops publication; rerunning resumes the same verified revision. No SQL import, directory mirror or upload replacement is part of Publish.
+`--prepare` runs validation and stages the allowed changes without committing, pushing or deploying. Review `git diff --cached` before publishing. The optional `scripts/Publish.ps1` wrapper calls the same Python command on systems that allow PowerShell scripts. This workstation blocks PowerShell scripts; use the Python command without changing that policy. Unrelated presentation files are never staged by Publish. The host often drops connections, so Publish reconnects and repeats the interrupted step, up to five tries for each. A push failure, or an upload that keeps failing, stops publication; rerunning resumes the same verified revision. No SQL import, directory mirror or upload replacement is part of Publish.
 
 ## Private access and release storage
 
@@ -25,9 +25,9 @@ Code, public content and public assets are staged in hidden `.xuverse-releases/<
 
 Before the first routing installation, Publish privately backs up the host's configuration, routing and uploads. Database migrations are unnecessary for this architecture. The complete local database/upload/code backup is outside the web root. `output/`, the handoff, audit records, SQL exports, private configuration and backups are excluded from release and denied HTTP access.
 
-When `scripts/release-router.php` changes, Publish updates the router on the host after the release files are verified and before the pointer switches. It replaces an active router only if that file exactly matches a version committed in this repository, uploads and reads back the new file first, and restores the earlier one if the final check fails. Any other file is left unchanged and Publish stops before uploading the release, reporting its SHA-256. A private copy is kept in the `~/.codex/private-backups/` folder that Publish prints. Compare that copy with `scripts/release-router.php` before deciding what to do. Rollback does not change the router, so router changes must keep working with retained releases.
+When `scripts/release-router.php` changes, Publish updates the router on the host after the release files are verified and before the pointer switches. It replaces an active router only if that file exactly matches a version in the history of the revision being published, uploads and reads back the new file first, and restores the earlier one if the final check fails. Any other file is left unchanged and Publish stops before uploading the release, reporting its SHA-256. A private copy is kept in the `~/.codex/private-backups/` folder that Publish prints. Compare that copy with `scripts/release-router.php` before deciding what to do. Rollback does not change the router, so router changes must keep working with retained releases.
 
-Run the router checks with `python -m unittest discover -s scripts -p "test_*.py"`. They do not contact GitHub or the host.
+Run the router and dropped-connection checks with `python -m unittest discover -s scripts -p "test_*.py"`. They do not contact GitHub or the host.
 
 ## Rollback and failure drill
 

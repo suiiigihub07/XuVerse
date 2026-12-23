@@ -68,13 +68,13 @@ class RouterTest(unittest.TestCase):
 
     def test_keeps_an_unknown_active_router(self):
         host = self.host(b'<?php // edited on the host\n')
-        with self.assertRaisesRegex(RuntimeError, 'not a version from this repository'):
+        with self.assertRaisesRegex(RuntimeError, 'not in the history of the revision'):
             publish.install_router(host, self.revisions[-1])
         self.assertEqual(host.live_history, [])
 
     def test_keeps_a_router_newer_than_the_deployed_revision(self):
         host = self.host(NEW)
-        with self.assertRaisesRegex(RuntimeError, 'not a version from this repository'):
+        with self.assertRaisesRegex(RuntimeError, 'not in the history of the revision'):
             publish.install_router(host, self.revisions[1])
         self.assertEqual(host.live_history, [])
 
@@ -104,7 +104,9 @@ class RouterTest(unittest.TestCase):
 
     def test_unknown_router_is_reported_before_staging(self):
         host = self.host(b'<?php // edited on the host\n')
-        with self.assertRaisesRegex(RuntimeError, 'not a version from this repository'):
+        before = dict(host.files)
+        with self.assertRaisesRegex(RuntimeError, 'not in the history of the revision'):
             publish.check_router(host, self.revisions[-1])
+        self.assertEqual(host.files, before)
 
 if __name__ == '__main__': unittest.main()
