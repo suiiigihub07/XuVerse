@@ -8,7 +8,7 @@ usort($projects, fn ($a, $b) => ($b['slug'] === $site['featured_project']) <=> (
 $articles = xuverse_published('articles');
 usort($articles, fn ($a, $b) => ($b['slug'] === $site['featured_article']) <=> ($a['slug'] === $site['featured_article']));
 $portrait = $site['portrait'];
-$portraitSizes = '(max-width: 600px) 52vw, 280px';
+$portraitSizes = '(max-width: 600px) 52vw, (min-width: 1730px) 14vw, 280px';
 $busanNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul'));
 
 // One strip for everything visual: videos first, then photographs, then published card sets.
@@ -67,7 +67,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
             <li>
                 <a class="row row-work" data-morph href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>">
                     <?php if (!empty($project['image'])): ?>
-                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '(max-width: 760px) 120px, 270px') ?> alt="" loading="lazy" decoding="async"></span>
+                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '(max-width: 760px) 120px, (min-width: 1730px) 14vw, 270px') ?> alt="" loading="lazy" decoding="async"></span>
                     <?php endif; ?>
                     <span class="row-title"><?= e($project['title']) ?></span>
                     <span class="row-desc"><?= e(($project['home_summary'] ?? '') ?: $project['summary']) ?></span>
@@ -122,7 +122,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
             <li<?= $frame['tall'] ? ' class="is-tall"' : '' ?>>
                 <a class="sheet-link" href="<?= e(xuverse_url($frame['url'])) ?>">
                     <div class="frame xu-image-reveal">
-                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> <?= xuverse_responsive_image_attributes($frame['image'], $frame['tall'] ? '(max-width: 860px) 176px, 256px' : '(max-width: 760px) 256px, 416px') ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
+                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> <?= xuverse_responsive_image_attributes($frame['image'], $frame['tall'] ? '(max-width: 860px) 176px, 256px' : '(max-width: 760px) 256px, (min-width: 1730px) 21vw, 416px') ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
                     </div>
                     <div class="sheet-copy"><h3><?= e($frame['title']) ?></h3><span><?= e($frame['kind']) ?></span></div>
                 </a>

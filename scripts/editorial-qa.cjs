@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const base = new URL((process.env.XUVERSE_URL || 'http://localhost/xuverse/').replace(/\/?$/, '/'));
 const browserPath = process.env.XUVERSE_BROWSER || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const output = path.join(root, 'tmp', 'editorial-qa', base.hostname);
-const namedWidths = [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1600, 1920, 3440];
+const namedWidths = [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1600, 1920, 3440, 4560];
 const widths = process.env.XUVERSE_QA_WIDTHS?.split(',').map(Number) || namedWidths;
 const missingRoute = 'xuverse-qa-missing-page';
 const primaryRoutes = ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact', 'now', 'login', missingRoute];
@@ -165,12 +165,15 @@ async function layout(page, route, width) {
         return {
             documentWidth: document.documentElement.scrollWidth,
             viewportWidth: limit,
+            contentWidth: Math.round(document.querySelector('.nav-wrapper')?.getBoundingClientRect().width || 0),
             outside: outside.slice(0, 12),
             nestedScroll: [...nestedScroll]
         };
     });
     assert.ok(result.documentWidth <= result.viewportWidth + 1, 'Horizontal document overflow at ' + route + ' ' + width);
     assert.deepEqual(result.outside, [], 'Elements outside viewport at ' + route + ' ' + width);
+    // A large monitor, or a browser zoomed out to 33%, must not leave the page as a thin column.
+    assert.ok(result.contentWidth >= result.viewportWidth * .6, 'Content fills too little of the window at ' + route + ' ' + width);
     return result;
 }
 
@@ -360,7 +363,7 @@ async function designChecks(page) {
 }
 
 async function alignAndFit(page) {
-    const viewports = [[1366,768],[1440,900],[1920,1080],[390,844],[430,932],[320,568]];
+    const viewports = [[1366,768],[1440,900],[1521,742],[1920,1080],[390,844],[430,932],[320,568]];
     report.firstViewports = [];
     for (const [width,height] of viewports) {
         await page.setViewportSize({ width, height });
@@ -377,6 +380,7 @@ async function alignAndFit(page) {
                 nameSize: parseFloat(getComputedStyle(name).fontSize),
                 nameOverflow: Math.max(0, text.right - wrap.right, wrap.left - text.left - parseFloat(getComputedStyle(name).fontSize) * .06),
                 nameFill: text.width / wrap.width,
+                actionsBottom: box('.hero-actions').bottom,
                 portraitOverlap: box('.hero-portrait').top < name.getBoundingClientRect().bottom + parseFloat(getComputedStyle(name).fontSize) * .12 && box('.hero-portrait').left < text.right,
                 frameAlignError: Math.max(Math.abs(wrap.left - nav.left), Math.abs(wrap.left - footer.left), Math.abs(wrap.right - nav.right), Math.abs(wrap.right - footer.right)),
                 clock: /^\d{2}:\d{2}$/.test(document.querySelector('.hero [data-clock]').textContent.trim()),
@@ -388,6 +392,7 @@ async function alignAndFit(page) {
         assert.ok(result.nameSize >= 56, 'Hero name stays display-sized: ' + width);
         assert.ok(result.nameOverflow < 1, 'Hero name stays inside the grid: ' + width + '×' + height);
         if (width >= 1024) assert.ok(result.nameFill > .6, 'Hero name spans the page on wide screens: ' + width);
+        if (width >= 1024) assert.ok(result.actionsBottom <= height, 'Introduction and button fit the first view: ' + width + '×' + height);
         assert.equal(result.portraitOverlap, false, 'Portrait clears the name: ' + width);
         assert.ok(result.frameAlignError < 1, 'Hero, navigation, and footer share both grid edges');
         assert.equal(result.clock, true, 'Busan clock shows HH:MM');
@@ -398,7 +403,7 @@ async function alignAndFit(page) {
         report.screenshots.push(name);
         report.firstViewports.push({width,height,...result});
     }
-    report.interactions.push('Six first viewports: hero name fit and span, portrait clearance, matched grid, live clock, first-party fonts');
+    report.interactions.push('Seven first viewports: hero name fit and span, introduction above the fold on wide screens, portrait clearance, matched grid, live clock, first-party fonts');
 }
 
 async function verifyPdf(context, route, expectedHash) {

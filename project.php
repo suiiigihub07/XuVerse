@@ -44,7 +44,7 @@ xuverse_public_start($project['title'], $project['summary'], $path);
     <?php if ($image): ?>
     <figure class="xw-project-evidence reveal">
         <div class="project-hero">
-            <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 1376px) 92vw, 1280px') ?> alt="<?= e($project['image_alt'] ?? '') ?>" fetchpriority="high" decoding="async">
+            <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 1376px) 92vw, (min-width: 1730px) 74vw, 1280px') ?> alt="<?= e($project['image_alt'] ?? '') ?>" fetchpriority="high" decoding="async">
         </div>
         <?php if (!empty($project['image_caption'])): ?>
         <figcaption><?= e($project['image_caption']) ?></figcaption>

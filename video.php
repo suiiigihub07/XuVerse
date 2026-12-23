@@ -32,7 +32,7 @@ xuverse_public_start($video['title'], $video['summary'], 'videos/' . $video['slu
 <h1><?= e($video['title']) ?></h1>
 </header>
 <div class="reveal">
-<?php xuverse_inline_video($video, $video['url'], '(max-width: 1040px) 90vw, 920px'); ?>
+<?php xuverse_inline_video($video, $video['url'], '(max-width: 1376px) 92vw, (min-width: 1730px) 74vw, 1280px'); ?>
 </div>
 <div class="media-detail-info reveal">
 <div class="prose"><?= xuverse_markdown(!empty($video['description']) ? $video['description'] : $video['summary']) ?></div>

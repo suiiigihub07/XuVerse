@@ -39,7 +39,7 @@ xuverse_public_start($photo['title'], $photo['summary'], 'photos/' . $photo['slu
 <?php else: ?>
 <div class="xw-photo-frame xu-image-reveal">
 <picture class="responsive-picture">
-<?php $sizes = '(max-width: 560px) 90vw, 440px'; ?>
+<?php $sizes = '(max-width: 860px) 92vw, (min-width: 1730px) 37vw, 620px'; ?>
 <?= xuverse_avif_source($photo['image'], $sizes) ?>
 <img src="<?= e(xuverse_asset($photo['image'])) ?>" <?= xuverse_image_attributes($photo['image']) ?> <?= xuverse_responsive_image_attributes($photo['image'], $sizes) ?> alt="<?= e(trim($photo['alt'] ?? '') !== '' ? $photo['alt'] : $photo['title']) ?>" fetchpriority="high" decoding="async">
 </picture>

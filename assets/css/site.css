@@ -44,7 +44,8 @@
     --step-5: clamp(2.8rem, 1.8rem + 4.4vw, 5.4rem);
 
     --gutter: clamp(1.25rem, 4vw, 3rem);
-    --max: 1280px;
+    /* 1280px up to a 1730px window, then about three quarters of it, so a large or zoomed-out screen is not mostly margin. */
+    --max: max(80rem, min(74vw, 100rem));
     --read: 41rem;
     --space-xs: .5rem;
     --space-sm: 1rem;
@@ -52,7 +53,7 @@
     --space-lg: 2.5rem;
     --space-xl: clamp(4rem, 9vw, 8rem);
     --radius: 3px;
-    --nav-h: 68px;
+    --nav-h: calc(44px + 1.5rem);
     --ease: cubic-bezier(.2, .75, .15, 1);
     --ease-develop: cubic-bezier(.3, .6, .2, 1);
     color-scheme: dark;
@@ -60,6 +61,8 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
+/* Above 1600px the type grows slowly with the window and everything set in rem follows. Smaller windows keep the browser's size. */
+html { font-size: calc(100% + max(0px, (100vw - 1600px) * .005)); }
 html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: calc(var(--nav-h) + 16px); }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
 body {
@@ -262,9 +265,9 @@ main:focus { outline: none; }
 .public-return-nav a:hover { color: var(--red-hot); }
 
 /* ---------- Home: hero ---------- */
-.hero { position: relative; overflow-x: clip; --name-size: clamp(3.5rem, 29vw, 28rem); padding-block: clamp(2rem, 6vw, 4.5rem) 0; }
+.hero { position: relative; overflow-x: clip; --name-size: clamp(3.5rem, 29vw, var(--max) * .35); padding-block: clamp(2rem, 6vw, 4.5rem) 0; }
 .hero::before {
-    content: ''; position: absolute; inset: -20% -10% auto auto; z-index: -1; width: 70vw; height: 70vw; max-width: 1100px; max-height: 1100px;
+    content: ''; position: absolute; inset: -20% -10% auto auto; z-index: -1; width: 70vw; height: 70vw; max-width: 69rem; max-height: 69rem;
     background: radial-gradient(closest-side, rgba(229, 65, 45, .24), rgba(122, 26, 16, .12) 50%, transparent);
     pointer-events: none;
 }
@@ -282,7 +285,7 @@ main:focus { outline: none; }
 .hero-foot { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-lg); padding-top: calc(var(--name-size) * .1 + 1rem); border-top: 1px solid var(--line-strong); }
 .hero-line { max-width: 26ch; font: 400 var(--step-3) / 1.2 var(--display); }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1.5rem; margin-top: var(--space-md); }
-.hero-portrait { width: clamp(150px, 20vw, 280px); }
+.hero-portrait { width: clamp(150px, 20vw, 17.5rem); }
 .hero-portrait img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 @media (prefers-reduced-motion: no-preference) {
     /* The one orchestrated moment: the name rises, then the rest settles. */
@@ -302,6 +305,16 @@ main:focus { outline: none; }
     .hero-line { font-size: clamp(1.35rem, 6.2vw, 1.9rem); }
     .hero-portrait { grid-column: 2; grid-row: 1; width: 100%; }
     .hero-actions { grid-column: 1 / -1; margin-top: 0; }
+}
+
+/* Short, wide windows (most laptops): the introduction and its button stay in the first view, and the name keeps its width. */
+@media (min-width: 1000px) and (max-height: 1000px) {
+    .hero { --name-size: clamp(3.5rem, min(29vw, 56svh), var(--max) * .35); padding-top: clamp(1rem, 4svh, 2rem); }
+    .hero-name { margin-block: .75rem 1.25rem; }
+    .hero-foot { padding-top: calc(var(--name-size) * .1 + .5rem); }
+    .hero-line { max-width: 46ch; }
+    .hero-actions { margin-top: 1rem; }
+    .hero-portrait { width: clamp(130px, 24svh, 17.5rem); }
 }
 
 /* ---------- Home: index sections ---------- */
@@ -379,25 +392,25 @@ main:focus { outline: none; }
 .sheet-copy span { flex: none; color: var(--muted); font-size: var(--step--1); font-weight: 600; }
 .sheet-controls { display: flex; gap: .5rem; }
 .sheet-controls button {
-    display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+    display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0;
     border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; cursor: pointer;
     transition: border-color .2s, color .2s, opacity .2s;
 }
 .sheet-controls button:hover:not(:disabled) { border-color: var(--red); color: var(--red-hot); }
 .sheet-controls button:disabled { opacity: .3; cursor: default; }
-.sheet-controls svg { width: 18px; height: 18px; }
+.sheet-controls svg { width: 1.125rem; height: 1.125rem; }
 
 .play-mark, .personal-video-activation::after {
-    position: absolute; left: 14px; bottom: 14px; z-index: 3; width: 52px; height: 52px;
+    position: absolute; left: 14px; bottom: 14px; z-index: 3; width: 3.25rem; height: 3.25rem;
     border-radius: 50%; background: rgba(11, 8, 8, .78); border: 1px solid rgba(241, 233, 228, .5);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     transition: background-color .3s, border-color .3s, scale .4s var(--ease);
 }
 .play-mark::after, .personal-video-activation::before {
-    content: ''; position: absolute; left: 33px; bottom: 31px; z-index: 4;
-    border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--text);
+    content: ''; position: absolute; left: calc(14px + 1.1875rem); bottom: calc(14px + 1.0625rem); z-index: 4;
+    border-style: solid; border-width: .5625rem 0 .5625rem .9375rem; border-color: transparent transparent transparent var(--text);
 }
-.play-mark::after { left: 19px; bottom: 16px; }
+.play-mark::after { left: 1.1875rem; bottom: 1rem; }
 a:hover .play-mark, .personal-video-activation:hover::after { background: var(--red); border-color: var(--red); scale: 1.08; }
 
 .statement { padding-bottom: var(--space-xl); }
@@ -649,7 +662,7 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 .post-gallery-slide img { width: 100%; max-height: 78vh; object-fit: contain; margin-inline: auto; }
 .post-gallery-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; font-variant-numeric: tabular-nums; }
 .post-gallery-controls button, .lightbox-bottom button {
-    display: grid; place-items: center; width: 46px; height: 46px; padding: 0;
+    display: grid; place-items: center; width: 2.875rem; height: 2.875rem; padding: 0;
     border: 1px solid var(--line-strong); border-radius: 50%; background: transparent; cursor: pointer; font-size: 1.1rem;
     transition: border-color .2s, color .2s;
 }
@@ -657,7 +670,7 @@ a:hover .play-mark, .personal-video-activation:hover::after { background: var(--
 .post-gallery-controls button:disabled, .lightbox-bottom button:disabled { opacity: .3; cursor: default; }
 
 .gallery-modal, .media-lightbox {
-    width: min(100% - 2rem, 1100px); max-height: calc(100dvh - 2rem); padding: 1rem;
+    width: min(100% - 2rem, 69rem); max-height: calc(100dvh - 2rem); padding: 1rem;
     border: 1px solid var(--line); border-radius: 14px; background: var(--bg-raised); color: var(--text);
 }
 .gallery-modal::backdrop, .media-lightbox::backdrop { background: rgba(5, 3, 3, .88); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }

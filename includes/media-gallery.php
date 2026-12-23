@@ -13,7 +13,7 @@ function xuverse_gallery($item, $id) {
       <div class="post-gallery-track" id="<?= e($id) ?>" role="group" tabindex="0" aria-label="Swipe images or use arrow keys">
       <?php foreach ($images as $i => $path): ?>
         <figure class="post-gallery-slide" aria-label="Image <?= $i + 1 ?> of <?= count($images) ?>">
-          <img src="<?= e(xuverse_asset($path)) ?>" <?= xuverse_image_attributes($path) ?> <?= xuverse_responsive_image_attributes($path, '(max-width: 860px) 92vw, 620px') ?> alt="<?= e((!empty($item['alt']) ? $item['alt'] : $item['title']) . (count($images) > 1 ? ' — image ' . ($i + 1) : '')) ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" decoding="async">
+          <img src="<?= e(xuverse_asset($path)) ?>" <?= xuverse_image_attributes($path) ?> <?= xuverse_responsive_image_attributes($path, '(max-width: 860px) 92vw, (min-width: 1730px) 37vw, 620px') ?> alt="<?= e((!empty($item['alt']) ? $item['alt'] : $item['title']) . (count($images) > 1 ? ' — image ' . ($i + 1) : '')) ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" decoding="async">
         </figure>
       <?php endforeach; ?>
       </div>
