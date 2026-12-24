@@ -13,7 +13,7 @@ function xuverse_gallery($item, $id) {
       <div class="post-gallery-track" id="<?= e($id) ?>" role="group" tabindex="0" aria-label="Swipe images or use arrow keys">
       <?php foreach ($images as $i => $path): ?>
         <figure class="post-gallery-slide" aria-label="Image <?= $i + 1 ?> of <?= count($images) ?>">
-          <img src="<?= e(xuverse_asset($path)) ?>" <?= xuverse_image_attributes($path) ?> alt="<?= e((!empty($item['alt']) ? $item['alt'] : $item['title']) . (count($images) > 1 ? ' — image ' . ($i + 1) : '')) ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" decoding="async">
+          <img src="<?= e(xuverse_asset($path)) ?>" <?= xuverse_image_attributes($path) ?> <?= xuverse_responsive_image_attributes($path, '(max-width: 860px) 92vw, (min-width: 1730px) 37vw, 620px') ?> alt="<?= e((!empty($item['alt']) ? $item['alt'] : $item['title']) . (count($images) > 1 ? ' — image ' . ($i + 1) : '')) ?>" loading="<?= $i ? 'lazy' : 'eager' ?>" decoding="async">
         </figure>
       <?php endforeach; ?>
       </div>
@@ -37,7 +37,7 @@ function xuverse_published_card($post) {
     <?php if ($images): ?>
       <a href="<?= e($url) ?>" class="gallery-post-cover xu-image-reveal" data-open-gallery="<?= e($modalId) ?>" aria-label="Browse <?= count($images) ?> images: <?= e($post['title']) ?>">
         <img src="<?= e(xuverse_asset($images[0])) ?>" <?= xuverse_image_attributes($images[0]) ?> <?= xuverse_responsive_image_attributes($images[0], '(max-width: 560px) 76vw, 250px') ?> alt="<?= e($post['alt'] ?? '') ?>" loading="lazy" decoding="async">
-        <?php if (count($images) > 1): ?><span class="gallery-count" aria-hidden="true">1 / <?= count($images) ?></span><?php endif; ?>
+        <?php if (count($images) > 1): ?><span class="gallery-count" aria-hidden="true"><?= count($images) ?> images</span><?php endif; ?>
       </a>
     <?php elseif (!empty($post['video_urls'])): ?>
       <?php xuverse_inline_video(['url' => $post['video_urls'][0], 'title' => $post['title']], $url, '(max-width: 560px) 85vw, 320px'); ?>

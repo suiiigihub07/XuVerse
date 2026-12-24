@@ -33,7 +33,14 @@ function xuverse_excerpt($text, $length = 180)
         ? mb_substr($clean, 0, $length - 1, 'UTF-8')
         : substr($clean, 0, $length - 1);
 
-    return rtrim($excerpt) . '...';
+    // Finish on a whole word where there is one. $clean only has plain spaces,
+    // so a space right after the cut means the last word is already complete.
+    if (substr($clean, strlen($excerpt), 1) !== ' ') {
+        $whole = preg_replace('/\s+\S*$/u', '', $excerpt);
+        $excerpt = $whole === null || $whole === '' ? $excerpt : $whole;
+    }
+
+    return rtrim($excerpt, " \t\n,;:.") . '…';
 }
 
 function xuverse_app_path()
@@ -297,6 +304,15 @@ function xuverse_responsive_image_attributes($path, $sizes = '(max-width: 720px)
     }
 
     return 'srcset="' . e(implode(', ', $candidates)) . '" sizes="' . e($sizes) . '"';
+}
+
+// Preview card for shared links: one per page where it exists, otherwise the site card.
+// scripts/build-share-cards.cjs draws them.
+function xuverse_share_image($path)
+{
+    $card = 'assets/images/share/' . str_replace('/', '-', trim((string)$path, '/')) . '.jpg';
+
+    return $path !== '' && is_file(dirname(__DIR__) . '/' . $card) ? $card : 'assets/images/share/site.jpg';
 }
 
 function xuverse_avif_source($path, $sizes = '(max-width: 720px) 94vw, 40vw')

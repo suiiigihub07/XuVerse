@@ -1,4 +1,4 @@
-/* Public-site details: Busan clock, safelight glow, row previews, media strip, copy feedback. */
+/* Public-site details: Busan clock, safelight glow, copy feedback, article section list. */
 (() => {
   'use strict';
 
@@ -41,67 +41,19 @@
     drift();
   }
 
-  // Row previews follow the pointer on precise pointers only; phones show inline thumbnails instead.
-  const lists = document.querySelectorAll('[data-preview-list]');
-  if (lists.length && finePointer) {
-    // Built on first hover so the page never carries an empty image.
-    let box = null, image = null, frame = 0, bx = px, by = py;
-    const ensureBox = () => {
-      if (box) return;
-      box = document.createElement('div');
-      box.className = 'cursor-preview frame';
-      box.setAttribute('aria-hidden', 'true');
-      image = document.createElement('img');
-      image.alt = '';
-      image.decoding = 'async';
-      box.append(image);
-      document.body.append(box);
-    };
-    const place = () => {
-      frame = 0;
-      if (!box) return;
-      bx += (px - bx) * (calm ? 1 : .18);
-      by += (py - by) * (calm ? 1 : .18);
-      const width = box.offsetWidth || 320, height = box.offsetHeight || 220;
-      const left = Math.min(bx + 32, innerWidth - width - 16);
-      const top = Math.max(16, Math.min(by - height / 2, innerHeight - height - 16));
-      box.style.transform = `translate3d(${left}px, ${top}px, 0)`;
-      if (Math.abs(px - bx) > .5 || Math.abs(py - by) > .5) frame = requestAnimationFrame(place);
-    };
-    lists.forEach(list => {
-      list.addEventListener('pointermove', () => { if (!frame) frame = requestAnimationFrame(place); });
-      list.querySelectorAll('[data-preview]').forEach(row => {
-        row.addEventListener('pointerenter', () => {
-          ensureBox();
-          if (image.getAttribute('src') !== row.dataset.preview) image.src = row.dataset.preview;
-          box.classList.add('is-on');
-          if (!frame) frame = requestAnimationFrame(place);
-        });
-        row.addEventListener('pointerleave', () => box?.classList.remove('is-on'));
-      });
+  // The chosen project's picture is the one that travels to the next page.
+  document.querySelectorAll('[data-morph]').forEach(item => {
+    item.addEventListener('click', event => {
+      const picture = item.querySelector('.frame img');
+      if (!picture || !event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const hero = document.querySelector('.project-hero');
+      if (hero) hero.style.viewTransitionName = 'none';
+      picture.style.viewTransitionName = 'project-picture';
     });
-  }
-
-  // Media strip: step one frame at a time; buttons only appear when there is more to see.
-  document.querySelectorAll('[data-sheet]').forEach(sheet => {
-    const controls = sheet.closest('section')?.querySelector('[data-sheet-controls]');
-    if (!controls) return;
-    const [back, forward] = controls.querySelectorAll('[data-sheet-step]');
-    const sync = () => {
-      const max = sheet.scrollWidth - sheet.clientWidth;
-      controls.hidden = max < 4;
-      back.disabled = sheet.scrollLeft < 4;
-      forward.disabled = sheet.scrollLeft > max - 4;
-    };
-    [back, forward].forEach(button => {
-      button.addEventListener('click', () => {
-        const step = sheet.firstElementChild?.getBoundingClientRect().width || sheet.clientWidth * .8;
-        sheet.scrollBy({ left: Number(button.dataset.sheetStep) * (step + 24), behavior: calm ? 'auto' : 'smooth' });
-      });
-    });
-    sheet.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-    addEventListener('resize', sync);
-    sync();
+  });
+  // Coming back restores the page as it was left, so clear the name for the next choice.
+  addEventListener('pageshow', event => {
+    if (event.persisted) document.querySelectorAll('[data-morph] img, .project-hero').forEach(element => { element.style.viewTransitionName = ''; });
   });
 
   // The copy button says what happened, then goes back to its label.
@@ -113,5 +65,33 @@
         setTimeout(() => { button.textContent = label; }, 2200);
       }, 60);
     });
+  });
+
+  // Long articles: on wide screens the section list stays open beside the text and marks the current section.
+  // main.js builds the list on DOMContentLoaded, so this waits for the same moment.
+  addEventListener('DOMContentLoaded', () => {
+    const contents = document.querySelector('.article-contents');
+    if (!contents) return;
+    const wide = matchMedia('(min-width: 1180px)');
+    const fit = () => { contents.open = wide.matches; };
+    wide.addEventListener('change', fit);
+    fit();
+
+    const target = link => document.getElementById(decodeURIComponent(link.hash.slice(1)));
+    const links = [...contents.querySelectorAll('a')].filter(target);
+    const headings = links.map(target);
+    let waiting = false;
+    const mark = () => {
+      waiting = false;
+      const line = innerHeight * .3;
+      const current = !wide.matches ? -1 : headings.findLastIndex(heading => heading.getBoundingClientRect().top <= line);
+      links.forEach((link, index) => {
+        if (index === current) link.setAttribute('aria-current', 'true');
+        else link.removeAttribute('aria-current');
+      });
+    };
+    addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(mark); } }, { passive: true });
+    wide.addEventListener('change', mark);
+    mark();
   });
 })();

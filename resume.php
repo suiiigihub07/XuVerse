@@ -19,6 +19,7 @@ include __DIR__ . '/includes/navbar.php';
                 <p class="personal-cv-label"><?= e(xuverse_site_label('resume_label', 'Résumé')) ?></p>
                 <h1 id="cv-name"><?= e($resume['name']) ?></h1>
                 <p class="personal-cv-headline"><?= e($resume['headline']) ?></p>
+                <p class="personal-cv-summary"><?= e($resume['summary']) ?></p>
                 <ul class="personal-cv-links">
                     <li><?= e($resume['location']) ?></li>
                     <?php if ($resume['email'] !== ''): ?>
@@ -48,11 +49,29 @@ include __DIR__ . '/includes/navbar.php';
                             <p class="personal-cv-date"><?= e($entry['start_year']) ?> – <?= e($entry['end_year'] ?: 'Present') ?></p>
                         </div>
                         <p><?= e($entry['degree']) ?></p>
-                        <p class="personal-cv-detail"><?= e($entry['location']) ?> · <?= e($entry['semester']) ?></p>
+                        <p class="personal-cv-detail"><?= e(implode(', ', array_filter([$entry['location'], $entry['semester']]))) ?></p>
                     </article>
                     <?php endforeach; ?>
                 </div>
             </section>
+
+            <?php if ($resume['projects']): ?>
+            <section class="personal-cv-section reveal" aria-labelledby="cv-projects">
+                <h2 id="cv-projects"><?= e(xuverse_content('site')['projects_page_heading']) ?></h2>
+                <div>
+                    <?php foreach ($resume['projects'] as $project): ?>
+                    <article class="personal-cv-entry">
+                        <div class="personal-cv-entry-title">
+                            <h3><a href="<?= e($project['url']) ?>"><?= e($project['title']) ?></a></h3>
+                            <p class="personal-cv-date"><?= e($project['status']) ?></p>
+                        </div>
+                        <p><?= e($project['summary']) ?></p>
+                        <p class="personal-cv-detail"><?= e(implode(', ', $project['technology'])) ?></p>
+                    </article>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <?php endif; ?>
 
             <?php foreach ($resume['role_groups'] as $key => $group): ?>
                 <?php if (!$group['entries']) continue; ?>
@@ -81,7 +100,7 @@ include __DIR__ . '/includes/navbar.php';
                     <?php foreach ($resume['areas'] as $area): ?>
                     <div class="personal-cv-entry">
                         <h3><?= e($area['title']) ?></h3>
-                        <p class="personal-cv-detail"><?= e(implode(' · ', $area['items'])) ?></p>
+                        <p class="personal-cv-detail"><?= e(implode(', ', $area['items'])) ?></p>
                     </div>
                     <?php endforeach; ?>
                 </div>
@@ -89,8 +108,15 @@ include __DIR__ . '/includes/navbar.php';
 
             <section class="personal-cv-section reveal" aria-labelledby="cv-tools">
                 <h2 id="cv-tools"><?= e(xuverse_site_label('resume_tools', 'Tools')) ?></h2>
-                <p class="personal-cv-detail"><?= e(implode(' · ', $resume['tools'])) ?></p>
+                <p class="personal-cv-detail"><?= e(implode(', ', $resume['tools'])) ?></p>
             </section>
+
+            <?php if ($resume['languages']): ?>
+            <section class="personal-cv-section reveal" aria-labelledby="cv-languages">
+                <h2 id="cv-languages"><?= e(xuverse_site_label('resume_languages', 'Languages')) ?></h2>
+                <p class="personal-cv-detail"><?= e(implode(', ', $resume['languages'])) ?></p>
+            </section>
+            <?php endif; ?>
         </div>
     </div>
 </section>

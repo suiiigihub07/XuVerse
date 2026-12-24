@@ -1,12 +1,12 @@
 {
-    "content_sha256": "9ff1bb57e9785efdaab5f504f518f33b32a422ea01cb07ce421c905072b4bc4e",
+    "content_sha256": "834d01b25bcc061cef3a05462583c2024a261a95880a6a7d436fa2e1a9cde0d0",
     "files": {
         "content/articles.json": "23253654e8d01f4e061ad35ee6712480d8e14c17ee0d5526f9a7c6e448247f8c",
         "content/copy.json": "ec50fc90ec2bc3a40b81e1e0920b00796bd72dd7c3c69e4a6d1b055134a3384c",
         "content/links.json": "4ee74f11040be2f34eccb4ae6a174171e1eaee1202d8d9eb47005da67514cc0b",
         "content/media.json": "3e5a44b1c6e951141e28a04cb20191a82126821bc68bbc5f87c7799ab21ff1fb",
         "content/profile.json": "3370fd3ba388336c408c2e62b0e9f781b681939d8e7d0362f16eee15f2f2440d",
-        "content/projects.json": "596e3d42fd6e292f036884bc91202cb80bad36a5e92ac89d0a610f447fa36098",
+        "content/projects.json": "29e56f774a36e962d815adb434bb4ab4d6c3141e6076edcf03c4ee01529e3df1",
         "content/published.json": "aeaf70d104dc323224a2634cf6f2fd2510cadebee13d391c43fb825fbe897ba5",
         "content/site.json": "13d61eb661bbff75d4b3f27a864e946796c3c5fcb01e96a6514c98195a3bc9da",
         "content/skills.json": "1d98ec347ddcfcaa35a642eada13d41184c1e4616a1b458f3281fc9ed33ed4e2",

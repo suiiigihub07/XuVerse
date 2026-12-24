@@ -22,7 +22,8 @@ xuverse_public_start('Media', 'Photographs, videos, and selected published work 
     <header class="container xw-media-header reveal">
         <h1><?= e($site['media_page_heading']) ?></h1>
         <nav class="media-categories" aria-label="Media categories">
-            <a href="#photographs" aria-current="true"><?= e($site['photographs_heading']) ?></a>
+            <a href="#all" aria-current="true"><?= e(xuverse_site_label('media_all', 'All')) ?></a>
+            <a href="#photographs"><?= e($site['photographs_heading']) ?></a>
             <a href="#videos"><?= e($site['videos_heading']) ?></a>
             <a href="#published"><?= e($site['published_heading']) ?></a>
         </nav>
@@ -33,7 +34,7 @@ xuverse_public_start('Media', 'Photographs, videos, and selected published work 
             <h2 class="xw-media-label" id="photographs-title"><?= e($site['photographs_heading']) ?></h2>
             <div class="xw-photo-layout">
             <?php foreach ($photos as $index => $photo): ?>
-                <?php $photoSizes = '(max-width: 560px) 90vw, (max-width: 900px) 44vw, 440px'; ?>
+                <?php $photoSizes = '(max-width: 560px) 90vw, (max-width: 900px) 44vw, (min-width: 1730px) 27vw, 455px'; ?>
                 <article class="photo-card xw-photo reveal">
                     <a href="<?= e(xuverse_url('photos/' . $photo['slug'])) ?>" class="media-link xu-image-reveal" data-full-image="<?= e(xuverse_asset($photo['image'])) ?>">
                         <picture>

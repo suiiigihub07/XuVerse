@@ -4,145 +4,94 @@ require_once 'includes/content.php';
 $copy = xuverse_content('copy');
 $site = xuverse_content('site');
 $projects = xuverse_published('projects');
-usort($projects, fn ($a, $b) => ($b['slug'] === $site['featured_project']) <=> ($a['slug'] === $site['featured_project']));
+// This site is one of the projects, and visitors are already looking at it, so it comes last.
+usort($projects, fn ($a, $b) => ($a['slug'] === 'xuverse') <=> ($b['slug'] === 'xuverse'));
 $articles = xuverse_published('articles');
 usort($articles, fn ($a, $b) => ($b['slug'] === $site['featured_article']) <=> ($a['slug'] === $site['featured_article']));
-$portrait = $site['portrait'];
-$portraitSizes = '(max-width: 600px) 52vw, 280px';
-$busanNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul'));
+$media = xuverse_published('media');
 
-// One strip for everything visual: videos first, then photographs, then published card sets.
-$frames = [];
-foreach (xuverse_published('media') as $item) {
-    $isVideo = ($item['type'] ?? '') === 'video';
-    $image = $isVideo ? ($item['poster'] ?? '') : ($item['image'] ?? '');
-    if ($image === '') continue;
-    $frames[] = ['title' => $item['title'], 'image' => $image, 'kind' => $isVideo ? 'Video' : 'Photograph',
-        'url' => ($isVideo ? 'videos/' : 'photos/') . $item['slug'], 'tall' => !$isVideo, 'video' => $isVideo, 'order' => $isVideo ? 0 : 1];
+$links = xuverse_content('links');
+
+/** One entry of the strip. $focus is the part of the picture to keep when it is cropped to a card, in percent. */
+$work = fn ($item, $image, $kind, $path, $focus = 50) => [
+    'title' => $item['title'], 'image' => $image, 'kind' => $kind, 'url' => xuverse_url($path . '/' . $item['slug']), 'focus' => $focus,
+];
+
+$groups = ['projects' => [], 'photos' => [], 'film' => [], 'cards' => []];
+foreach ($projects as $project) {
+    if (!empty($project['image'])) $groups['projects'][] = $work($project, $project['image'], $project['status'] ?? '', 'projects', 58);
+}
+foreach ($media as $item) {
+    if (($item['type'] ?? '') === 'video' && !empty($item['poster'])) $groups['film'][] = $work($item, $item['poster'], xuverse_site_label('home_video_label', 'Video'), 'videos');
+    if (($item['type'] ?? '') === 'photograph' && !empty($item['image'])) $groups['photos'][] = $work($item, $item['image'], 'Photograph', 'photos', 22);
 }
 foreach (xuverse_published('published') as $post) {
-    if (empty($post['cards'][0])) continue;
-    $frames[] = ['title' => $post['title'], 'image' => $post['cards'][0], 'kind' => 'Card news',
-        'url' => 'photos/' . $post['slug'], 'tall' => true, 'video' => false, 'order' => 2];
+    if (!empty($post['cards'][0])) $groups['cards'][] = $work($post, $post['cards'][0], 'Card news', 'photos', 0);
 }
-usort($frames, fn ($a, $b) => $a['order'] <=> $b['order']);
+
+// The sharpest stills go first.
+$sharpness = fn ($item) => (@getimagesize(__DIR__ . '/' . $item['image']) ?: [0])[0];
+usort($groups['film'], fn ($a, $b) => $sharpness($b) <=> $sharpness($a));
+
+// Take one from each group in turn, so neighbouring cards are different kinds of work.
+$works = [];
+for ($round = 0; $round < max(array_map('count', $groups)); $round++) {
+    foreach ($groups as $group) {
+        if (isset($group[$round])) $works[] = $group[$round];
+    }
+    if ($round === 0) $groups = array_reverse($groups);
+}
+$essays = array_map(fn ($article) => ['title' => $article['title'], 'kind' => 'Writing', 'url' => xuverse_url('articles/' . $article['slug'])], $articles);
+
+$pages = ['projects' => 'Projects', 'articles' => 'Writing', 'media' => 'Media', 'about' => 'About', 'resume' => 'Résumé', 'contact' => 'Contact'];
+$socials = ['github' => 'GitHub', 'linkedin' => 'LinkedIn', 'instagram' => 'Instagram', 'youtube' => 'YouTube'];
 
 xuverse_public_start($site['home_title'], $copy['hero_intro']);
 ?>
 
-<section class="hero" aria-labelledby="home-title">
-    <div class="wrap">
-        <p class="hero-meta">
-            <span><?= e($site['headline']) ?></span>
-            <span class="clock"><?= e(explode(',', $copy['location'])[0]) ?> <time data-clock datetime="<?= e($busanNow->format(DATE_ATOM)) ?>"><?= e($busanNow->format('H:i')) ?></time> KST</span>
-        </p>
-        <h1 id="home-title" class="hero-name"><?php foreach (preg_split('/\s+/', trim($copy['name'])) as $i => $word): ?><?= $i ? ' ' : '' ?><span class="w"><?= e($word) ?></span><?php endforeach; ?></h1>
-        <div class="hero-foot">
-            <div class="hero-copy">
-                <p class="hero-line"><?= e($copy['hero_headline']) ?></p>
-                <div class="hero-actions">
-                    <a class="xu-primary" href="#selected-work"><?= e($copy['hero_work_action']) ?></a>
-                    <a class="xu-link" href="<?= e(xuverse_url('about')) ?>"><?= e($copy['hero_about_action']) ?></a>
-                </div>
-            </div>
-            <figure class="hero-portrait frame xu-image-reveal">
-                <picture>
-                    <?= xuverse_avif_source($portrait, $portraitSizes) ?>
-                    <img src="<?= e(xuverse_asset($portrait)) ?>" <?= xuverse_image_attributes($portrait) ?> <?= xuverse_responsive_image_attributes($portrait, $portraitSizes) ?> alt="<?= e($site['portrait_alt']) ?>" fetchpriority="high" decoding="async">
-                </picture>
-            </figure>
-        </div>
-    </div>
-</section>
+<div class="stage" data-stage>
+    <h1 class="visually-hidden"><?= e($copy['name']) ?>. <?= e($copy['hero_headline']) ?></h1>
 
-<?php if ($projects): ?>
-<section id="selected-work" class="index-section" aria-labelledby="work-title">
-    <div class="wrap">
-        <header class="index-head">
-            <h2 id="work-title"><?= e($site['featured_heading']) ?><sup><?= count($projects) ?></sup></h2>
-            <a class="xu-link" href="<?= e(xuverse_url('projects')) ?>"><?= e(xuverse_site_label('home_all_projects', 'All projects')) ?></a>
-        </header>
-        <ul class="rows" data-preview-list>
-            <?php foreach ($projects as $project): ?>
+    <a class="corner is-name" href="<?= e(xuverse_url('')) ?>"><?= e($copy['name']) ?></a>
+    <a class="corner is-profile" href="<?= e(xuverse_url('about')) ?>" data-profile-open>Profile</a>
+    <nav class="corner is-views" aria-label="Views"><a href="#featured" data-view="featured" aria-current="true">Work</a> <span aria-hidden="true">/</span> <a href="#full" data-view="full">List</a></nav>
+    <a class="corner is-contact" href="<?= e(xuverse_url('contact')) ?>">Contact</a>
+
+    <section id="featured" class="view-featured" aria-label="Featured work">
+        <ul class="works">
+            <?php foreach ($works as $i => $item): ?>
             <li>
-                <a class="row row-work" href="<?= e(xuverse_url('projects/' . $project['slug'])) ?>"<?= !empty($project['image']) ? ' data-preview="' . e(xuverse_asset($project['image'])) . '"' : '' ?>>
-                    <?php if (!empty($project['image'])): ?>
-                    <span class="row-thumb frame"><img src="<?= e(xuverse_asset($project['image'])) ?>" <?= xuverse_image_attributes($project['image']) ?> <?= xuverse_responsive_image_attributes($project['image'], '88px') ?> alt="" loading="lazy" decoding="async"></span>
-                    <?php endif; ?>
-                    <span class="row-title"><?= e($project['title']) ?></span>
-                    <span class="row-desc"><?= e(($project['home_summary'] ?? '') ?: $project['summary']) ?></span>
-                    <span class="row-meta"><?= e($project['status'] ?? '') ?></span>
+                <a class="work" href="<?= e($item['url']) ?>" draggable="false" data-work>
+                    <img class="focus-<?= (int)$item['focus'] ?>" src="<?= e(xuverse_asset($item['image'])) ?>" <?= xuverse_image_attributes($item['image']) ?> <?= xuverse_responsive_image_attributes($item['image'], '(max-width: 760px) 92vw, 1200px') ?> alt="" <?= $i < 3 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async" draggable="false">
+                    <span class="work-title"><?= e($item['title']) ?></span>
+                    <span class="work-kind"><?= e($item['kind']) ?></span>
                 </a>
             </li>
             <?php endforeach; ?>
         </ul>
-    </div>
-</section>
-<?php endif; ?>
+    </section>
 
-<?php if ($articles): ?>
-<section class="index-section" aria-labelledby="home-writing-title">
-    <div class="wrap">
-        <header class="index-head">
-            <h2 id="home-writing-title"><?= e(xuverse_site_label('home_writing_title', 'Writing')) ?><sup><?= count($articles) ?></sup></h2>
-            <a class="xu-link" href="<?= e(xuverse_url('articles')) ?>"><?= e(xuverse_site_label('home_all_articles', 'All writing')) ?></a>
-        </header>
-        <ul class="rows">
-            <?php foreach ($articles as $article): ?>
-            <li>
-                <a class="row row-writing" href="<?= e(xuverse_url('articles/' . $article['slug'])) ?>">
-                    <span class="row-title"><?= e($article['title']) ?></span>
-                    <span class="row-desc"><?= e($article['subtitle'] ?? '') ?></span>
-                    <span class="row-meta"><?= e($article['category'] ?? $article['type'] ?? '') ?></span>
-                    <span class="row-date"><?= !empty($article['reading_time_minutes']) ? e($article['reading_time_minutes'] . ' min') : e($article['date_display'] ?? '') ?></span>
-                </a>
-            </li>
+    <section id="full" class="view-full" aria-label="Everything, by name">
+        <ul>
+            <?php foreach (array_merge($works, $essays) as $item): ?>
+            <li><a href="<?= e($item['url']) ?>"><?= e($item['title']) ?> <span><?= e($item['kind']) ?></span></a></li>
             <?php endforeach; ?>
         </ul>
-    </div>
-</section>
-<?php endif; ?>
+    </section>
 
-<?php if ($frames): ?>
-<section class="index-section" aria-labelledby="home-media-title">
-    <div class="wrap">
-        <header class="index-head">
-            <h2 id="home-media-title"><?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?><sup><?= count($frames) ?></sup></h2>
-            <div class="sheet-head-actions">
-                <a class="xu-link" href="<?= e(xuverse_url('media')) ?>"><?= e(xuverse_site_label('home_explore_media', 'All media')) ?></a>
-            <div class="sheet-controls" data-sheet-controls hidden>
-                <button type="button" data-sheet-step="-1" aria-label="Scroll back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-                <button type="button" data-sheet-step="1" aria-label="Scroll forward"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-            </div>
-            </div>
-        </header>
-    </div>
-    <ul class="sheet" data-sheet tabindex="0" role="region" aria-label="<?= e(xuverse_site_label('home_media_title', 'Photo & film')) ?>">
-            <?php foreach ($frames as $frame): ?>
-            <li<?= $frame['tall'] ? ' class="is-tall"' : '' ?>>
-                <a class="sheet-link" href="<?= e(xuverse_url($frame['url'])) ?>">
-                    <div class="frame xu-image-reveal">
-                        <div><img src="<?= e(xuverse_asset($frame['image'])) ?>" <?= xuverse_image_attributes($frame['image']) ?> alt="" loading="lazy" decoding="async"><?php if ($frame['video']): ?><span class="play-mark" aria-hidden="true"></span><?php endif; ?></div>
-                    </div>
-                    <div class="sheet-copy"><h3><?= e($frame['title']) ?></h3><span><?= e($frame['kind']) ?></span></div>
-                </a>
-            </li>
-            <?php endforeach; ?>
-    </ul>
-</section>
-<?php endif; ?>
-
-<section class="index-section statement" aria-labelledby="home-about-title">
-    <div class="wrap statement-grid">
-        <h2 id="home-about-title"><?= e(xuverse_site_label('about_title', 'About')) ?></h2>
-        <div>
-            <p class="statement-text"><?= e($copy['about']) ?></p>
-            <?php if (!empty($copy['current_focus'])): ?>
-            <p class="statement-now"><strong><?= e(xuverse_site_label('about_focus_title', 'Right now')) ?></strong><span><?= e($copy['current_focus']) ?></span></p>
-            <?php endif; ?>
-            <a class="xu-link" href="<?= e(xuverse_url('about')) ?>"><?= e($copy['hero_about_action']) ?></a>
+    <dialog class="profile" data-profile aria-label="Profile">
+        <form method="dialog"><button class="corner is-profile">Close</button></form>
+        <div class="profile-body">
+            <p class="profile-text"><?= e(preg_split('/(?<=\.)\s/', $copy['hero_headline'])[0]) ?></p>
+            <ul class="profile-links">
+                <?php foreach ($pages as $path => $label): ?><li><a href="<?= e(xuverse_url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?>
+            </ul>
+            <ul class="profile-links is-quiet">
+                <?php foreach ($socials as $key => $label): if (empty($links[$key])) continue; ?><li><a href="<?= e($links[$key]) ?>"><?= e($label) ?></a></li><?php endforeach; ?>
+                <?php if (!empty($links['email'])): ?><li><a href="<?= e($links['email']) ?>">Email</a></li><?php endif; ?>
+            </ul>
         </div>
-    </div>
-</section>
+    </dialog>
+</div>
 
 <?php include 'includes/footer.php'; ?>

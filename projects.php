@@ -14,6 +14,7 @@ xuverse_public_start($site['projects_page_heading'], $copy['projects_intro'], 'p
             <h1><?= e($site['projects_page_heading']) ?></h1>
             <p><?= e($copy['projects_intro']) ?></p>
         </header>
+        <?php if (count($projects) > 6): // A short list is quicker to read than to search. ?>
         <div class="collection-tools" data-collection-tools hidden>
             <div class="search">
                 <label for="content-search"><?= e(xuverse_site_label('work_search_projects', 'Search projects')) ?></label>
@@ -25,6 +26,7 @@ xuverse_public_start($site['projects_page_heading'], $copy['projects_intro'], 'p
             <p class="collection-count" role="status" aria-live="polite"></p>
         </div>
         <p class="collection-empty" data-collection-empty hidden><?= e(xuverse_site_label('work_search_empty', 'No matches. Try another word.')) ?></p>
+        <?php endif; ?>
         <div class="case-list" id="content-results" data-collection>
             <?php foreach ($projects as $index => $item):
                 $image = $item['image'] ?? '';
@@ -33,21 +35,21 @@ xuverse_public_start($site['projects_page_heading'], $copy['projects_intro'], 'p
                 $searchTerms = array_merge([$category, $item['status'] ?? '', $item['summary']], $item['technology'] ?? []);
             ?>
             <article class="case" data-search="<?= e(implode(' ', $searchTerms)) ?>">
-                <a class="case-link" href="<?= e(xuverse_url('projects/' . $item['slug'])) ?>" aria-labelledby="<?= e('project-title-' . $item['slug']) ?>">
+                <div class="case-link" data-morph>
                     <?php if ($image): ?>
                     <figure class="case-image frame xu-image-reveal">
                         <img src="<?= e(xuverse_asset($image)) ?>" <?= xuverse_image_attributes($image) ?> <?= xuverse_responsive_image_attributes($image, '(max-width: 760px) 90vw, 46vw') ?> alt="<?= e($item['image_alt'] ?? '') ?>" <?= $index === 0 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
                     </figure>
                     <?php endif; ?>
                     <div class="case-copy">
-                        <h2 id="<?= e('project-title-' . $item['slug']) ?>"><?= e($item['title']) ?></h2>
+                        <h2><a href="<?= e(xuverse_url('projects/' . $item['slug'])) ?>"><?= e($item['title']) ?></a></h2>
                         <p class="case-summary"><?= e($summary) ?></p>
                         <dl class="case-facts">
                             <?php if ($category !== ''): ?><div><dt>Type</dt><dd><?= e($category) ?></dd></div><?php endif; ?>
                             <?php if (!empty($item['technology'])): ?><div><dt>Built with</dt><dd><?= e(implode(', ', $item['technology'])) ?></dd></div><?php endif; ?>
                         </dl>
                     </div>
-                </a>
+                </div>
             </article>
             <?php endforeach; ?>
         </div>

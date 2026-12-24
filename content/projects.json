@@ -1,9 +1,9 @@
 [
   {
     "title": "XuVerse",
-    "summary": "This site. A PHP and MySQL portfolio for my software, writing, research and media.",
+    "summary": "A PHP and MySQL portfolio for my software, writing, research and media.",
     "home_summary": "This site, built and run by me.",
-    "description": "My portfolio, written in PHP with a MySQL-backed admin area. Public content lives in versioned files, so every change has a history, and a single publish command checks the content, pushes it to GitHub and deploys the release to the host.",
+    "description": "My portfolio, written in PHP without a framework. Everything visitors read lives in versioned JSON and Markdown files, so every change has a history, and MySQL backs a private admin area.\n\nEach essay is written once and becomes both a web page and a PDF. A single publish command checks the content, pushes it to GitHub and deploys the release to the host. A separate browser script checks pages at widths from a small phone to an ultrawide screen.",
     "role": "Personal project: development and content curation",
     "technology": [
       "PHP",
@@ -20,9 +20,9 @@
     "legacy_ids": [
       6
     ],
-    "image": "assets/images/public/xuverse-darkroom-home.webp",
-    "image_alt": "XuVerse homepage: B K Suraj's name set large over a dark red glow, with his portrait in a viewfinder frame below.",
-    "image_caption": "XuVerse homepage, 2026"
+    "image": "assets/images/public/xuverse-pages-2026.webp",
+    "image_alt": "Three XuVerse pages overlapping on a dark red background: the writing index, the media page, and the homepage on a phone.",
+    "image_caption": "XuVerse, 2026: writing, media, and the homepage on a phone."
   },
   {
     "title": "Lost & Found Management System",

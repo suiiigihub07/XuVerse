@@ -24,6 +24,11 @@ $schemaData = [
     '@type' => 'Article',
     'headline' => $article['title'],
     'description' => $article['summary'],
+    'url' => xuverse_base_url() . '/' . $path,
+    'mainEntityOfPage' => xuverse_base_url() . '/' . $path,
+    'image' => xuverse_absolute_url(xuverse_share_image($path)),
+    'inLanguage' => $article['language'] ?? 'en',
+    'keywords' => $article['tags'] ?? [],
 ];
 if (!empty($article['author'])) {
     $schemaData['author'] = ['@type' => 'Person', 'name' => $article['author']];
@@ -31,8 +36,10 @@ if (!empty($article['author'])) {
 if (!empty($article['published_at'])) {
     $schemaData['datePublished'] = $article['published_at'];
 }
-xuverse_public_start($article['title'], $article['summary'], $path);
+// The return link is drawn here so it matches the menu's name for this section.
+xuverse_public_start($article['title'], $article['summary'], $path, 'none');
 ?>
+<nav class="container public-return-nav" aria-label="Return navigation"><a href="<?= e(xuverse_url('articles')) ?>"><?= e($site['nav_articles']) ?></a></nav>
 <div class="xw-shell xu-tone-dark">
 <div class="xw-read-progress" aria-hidden="true"></div>
 <article class="xw-page xw-container xw-article-page<?= $isResearch ? ' xw-article-research' : '' ?>">
@@ -103,7 +110,7 @@ xuverse_public_start($article['title'], $article['summary'], $path);
             <h2><?= e(xuverse_site_label('article_related_heading', 'Related reading')) ?></h2>
             <ul>
                 <?php foreach ($related as $item): ?>
-                <li><a href="<?= e(xuverse_url('articles/' . $item['slug'])) ?>"><?= e($item['title']) ?></a></li>
+                <li><a href="<?= e(xuverse_url('articles/' . $item['slug'])) ?>"><span class="related-title"><?= e($item['title']) ?></span><span class="related-desc"><?= e($item['subtitle'] ?? '') ?></span><?php if (!empty($item['reading_time_minutes'])): ?><span class="related-time"><?= e($item['reading_time_minutes']) ?> min</span><?php endif; ?></a></li>
                 <?php endforeach; ?>
             </ul>
             <?php endif; ?>

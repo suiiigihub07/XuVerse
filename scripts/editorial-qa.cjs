@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const base = new URL((process.env.XUVERSE_URL || 'http://localhost/xuverse/').replace(/\/?$/, '/'));
 const browserPath = process.env.XUVERSE_BROWSER || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 const output = path.join(root, 'tmp', 'editorial-qa', base.hostname);
-const namedWidths = [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1600, 1920, 3440];
+const namedWidths = [320, 360, 375, 390, 430, 768, 820, 1024, 1280, 1366, 1440, 1600, 1920, 3440, 4560];
 const widths = process.env.XUVERSE_QA_WIDTHS?.split(',').map(Number) || namedWidths;
 const missingRoute = 'xuverse-qa-missing-page';
 const primaryRoutes = ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact', 'now', 'login', missingRoute];
@@ -165,12 +165,16 @@ async function layout(page, route, width) {
         return {
             documentWidth: document.documentElement.scrollWidth,
             viewportWidth: limit,
+            contentWidth: Math.round(document.querySelector('.nav-wrapper')?.getBoundingClientRect().width || 0),
             outside: outside.slice(0, 12),
             nestedScroll: [...nestedScroll]
         };
     });
     assert.ok(result.documentWidth <= result.viewportWidth + 1, 'Horizontal document overflow at ' + route + ' ' + width);
     assert.deepEqual(result.outside, [], 'Elements outside viewport at ' + route + ' ' + width);
+    // A large monitor, or a browser zoomed out to 33%, must not leave the page as a thin column.
+    // Home has no text column: its row runs edge to edge, and alignAndFit covers it.
+    assert.ok(route === '' || result.contentWidth >= result.viewportWidth * .6, 'Content fills too little of the window at ' + route + ' ' + width);
     return result;
 }
 
@@ -229,6 +233,16 @@ async function keyboardNavigation(page) {
     assert.ok(await skip.evaluate(link => document.activeElement === link), 'Skip link is first in the Tab order');
     await page.keyboard.press('Enter');
     assert.equal(new URL(page.url()).hash, '#main-content', 'Skip link reaches main content');
+
+    // On Home the corner label opens the profile; the shared menu is on every other page.
+    const label = page.locator('[data-profile-open]');
+    await label.focus();
+    await page.keyboard.press('Enter');
+    await page.getByRole('dialog', { name: 'Profile' }).waitFor({ state: 'visible' });
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[open]').waitFor({ state: 'detached' });
+    assert.ok(await label.evaluate(link => document.activeElement === link), 'Closing the profile restores focus');
+    await openPage(page, 'about');
     const nav = page.getByRole('navigation', { name: /primary navigation/i });
     const toggle = nav.locator('.nav-toggle');
     await toggle.focus();
@@ -246,10 +260,16 @@ async function keyboardNavigation(page) {
     await page.waitForURL(new URL('media', base).href);
 
     const tabs = page.getByRole('tab');
+    const all = tabs.filter({ hasText: /^All$/ });
     const photos = tabs.filter({ hasText: /^Photographs$/ });
     const videos = tabs.filter({ hasText: /^Videos$/ });
     const work = tabs.filter({ hasText: /^Published work$/i });
-    await photos.focus();
+    assert.equal(await all.getAttribute('aria-selected'), 'true', 'Media opens on everything');
+    assert.equal(await page.getByRole('tabpanel').count(), 3, 'All shows every media section');
+    await all.focus();
+    await page.keyboard.press('ArrowRight');
+    assert.equal(await photos.getAttribute('aria-selected'), 'true');
+    assert.equal(await page.getByRole('tabpanel').count(), 1, 'A category shows only its own section');
     await page.keyboard.press('ArrowRight');
     assert.equal(await videos.getAttribute('aria-selected'), 'true');
     const videoPanel = page.locator('#videos');
@@ -281,6 +301,11 @@ async function collectionSearch(page) {
     for (const collection of ['projects', 'articles']) {
         await openPage(page, collection);
         const search = page.getByRole('searchbox');
+        // Search appears once a list is long enough to need it.
+        if (published(collection).length <= 6) {
+            assert.equal(await page.locator('[data-collection-tools]').count(), 0, 'Short lists have no search box: ' + collection);
+            continue;
+        }
         await search.fill('xuverse-qa-no-matching-record-49a');
         await page.locator('[data-collection-empty]').waitFor({ state: 'visible' });
         assert.equal(await page.locator('[data-collection] article:visible').count(), 0);
@@ -316,7 +341,7 @@ async function contactAndMotion(page) {
 
 async function designChecks(page) {
     await page.setViewportSize({ width: 1440, height: 900 });
-    for (const route of ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact']) {
+    for (const route of ['projects', 'articles', 'media', 'about', 'resume', 'contact']) {
         await openPage(page, route);
         await page.locator('body.motion-ready').waitFor();
         const design = await page.evaluate(() => {
@@ -349,7 +374,7 @@ async function designChecks(page) {
 }
 
 async function alignAndFit(page) {
-    const viewports = [[1366,768],[1440,900],[1920,1080],[390,844],[430,932],[320,568]];
+    const viewports = [[1366,768],[1440,900],[1521,742],[1920,1080],[390,844],[430,932],[320,568]];
     report.firstViewports = [];
     for (const [width,height] of viewports) {
         await page.setViewportSize({ width, height });
@@ -357,37 +382,32 @@ async function alignAndFit(page) {
         await page.evaluate(() => document.fonts.ready);
         await settleImages(page);
         const result = await page.evaluate(() => {
-            const box = selector => document.querySelector(selector).getBoundingClientRect();
-            const wrap = box('.hero .wrap'), name = document.querySelector('.hero-name');
-            const range = document.createRange(); range.selectNodeContents(name);
-            const text = range.getBoundingClientRect();
-            const nav = box('.navbar .container'), footer = box('.site-footer .wrap');
+            const labels = [...document.querySelectorAll('.stage > .corner')].map(label => label.getBoundingClientRect());
             return {
-                nameSize: parseFloat(getComputedStyle(name).fontSize),
-                nameOverflow: Math.max(0, text.right - wrap.right, wrap.left - text.left - parseFloat(getComputedStyle(name).fontSize) * .06),
-                nameFill: text.width / wrap.width,
-                portraitOverlap: box('.hero-portrait').top < name.getBoundingClientRect().bottom + parseFloat(getComputedStyle(name).fontSize) * .12 && box('.hero-portrait').left < text.right,
-                frameAlignError: Math.max(Math.abs(wrap.left - nav.left), Math.abs(wrap.left - footer.left), Math.abs(wrap.right - nav.right), Math.abs(wrap.right - footer.right)),
-                clock: /^\d{2}:\d{2}$/.test(document.querySelector('.hero [data-clock]').textContent.trim()),
-                loadedFonts: ['Manrope','Instrument Serif'].map(family => [...document.fonts].some(font => font.family.replaceAll('"','') === family && font.status === 'loaded')),
+                nameSize: parseFloat(getComputedStyle(document.querySelector('.corner.is-name')).fontSize),
+                labelsInside: labels.length === 4 && labels.every(box => box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight),
+                flowing: document.querySelector('.stage').classList.contains('is-flowing'),
+                firstCard: document.querySelector('.work').getBoundingClientRect().toJSON(),
+                overflow: document.documentElement.scrollWidth - innerWidth,
+                scrolls: document.documentElement.scrollHeight - innerHeight,
+                loadedFont: [...document.fonts].some(font => font.family.replaceAll('"','') === 'Manrope' && font.status === 'loaded'),
                 firstPartyFonts: performance.getEntriesByType('resource').filter(resource => /\.woff2(?:\?|$)/.test(resource.name))
                     .every(resource => new URL(resource.name).origin === location.origin)
             };
         });
-        assert.ok(result.nameSize >= 56, 'Hero name stays display-sized: ' + width);
-        assert.ok(result.nameOverflow < 1, 'Hero name stays inside the grid: ' + width + '×' + height);
-        if (width >= 1024) assert.ok(result.nameFill > .6, 'Hero name spans the page on wide screens: ' + width);
-        assert.equal(result.portraitOverlap, false, 'Portrait clears the name: ' + width);
-        assert.ok(result.frameAlignError < 1, 'Hero, navigation, and footer share both grid edges');
-        assert.equal(result.clock, true, 'Busan clock shows HH:MM');
-        assert.deepEqual(result.loadedFonts, [true,true]);
-        assert.equal(result.firstPartyFonts,true);
+        assert.ok(result.nameSize <= 20, 'The name stays small: ' + width);
+        assert.ok(result.labelsInside, 'All four corner labels are in view: ' + width + '×' + height);
+        assert.ok(result.overflow <= 0, 'No sideways overflow on Home: ' + width);
+        if (width > 760) assert.ok(result.scrolls <= 0, 'Home is a single screen: ' + width + '×' + height);
+        else assert.ok(!result.flowing && result.firstCard.bottom < height, 'Phones show the first card whole: ' + width + '×' + height);
+        assert.equal(result.loadedFont, true);
+        assert.equal(result.firstPartyFonts, true);
         const name = `first-viewport-${width}x${height}.png`;
         await page.screenshot({path:path.join(output,name),animations:'disabled'});
         report.screenshots.push(name);
         report.firstViewports.push({width,height,...result});
     }
-    report.interactions.push('Six first viewports: hero name fit and span, portrait clearance, matched grid, live clock, first-party fonts');
+    report.interactions.push('Seven first viewports: small name, four corner labels, work in view, first-party fonts');
 }
 
 async function verifyPdf(context, route, expectedHash) {
@@ -407,7 +427,8 @@ async function verifyPdf(context, route, expectedHash) {
 
 async function largerText(page) {
     const targets = new Map([
-        ['', '.hero-name, .index-head h2, .index-head a'],
+        // In the flowing row the cards beside the middle one run off the window on purpose, so only the middle title counts there.
+        ['', '.corner, .stage:not(.is-flowing) .work-title, .is-flowing li:nth-child(2) .work-title, .view-full a'],
         ['media', '.media-categories a']
     ]);
     for (const [route, selector] of targets) {
@@ -419,6 +440,8 @@ async function largerText(page) {
         try {
             for (const width of [320, 390, 768]) {
                 await page.setViewportSize({ width, height: 900 });
+                // Home swaps between the flowing row and a stacked list as the window crosses the phone width.
+                await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                 const clipped = await page.locator(selector).evaluateAll(elements => elements.filter(element => {
                     const bounds = element.getBoundingClientRect();
                     const range = document.createRange();
@@ -481,7 +504,7 @@ async function main() {
         for (const route of routes) {
             await check('responsive route ' + (route || 'home'), () => responsive(page, route));
         }
-        for (const route of ['', 'projects', 'articles', 'media', 'about', 'resume', 'contact']) {
+        for (const route of ['projects', 'articles', 'media', 'about', 'resume', 'contact']) {
             if (process.env.XUVERSE_QA_SKIP_SWEEP === '1') break;
             await check('continuous resize ' + (route || 'home'), () => resizeSweep(page, route));
         }

@@ -22,7 +22,6 @@ $footerSocials = [
     <div class="container footer-core"><p class="footer-copy">&copy; <?= gmdate('Y') ?> <?= e(xuverse_content('site')['site_title']) ?></p></div>
 </footer>
 <?php else: ?>
-<?php $footerNow = new DateTimeImmutable('now', new DateTimeZone('Asia/Seoul')); ?>
 <footer class="site-footer<?= $isContactPage ? ' footer-compact' : '' ?>">
     <div class="wrap">
         <?php if (!$isContactPage): ?>
@@ -46,7 +45,6 @@ $footerSocials = [
                     <?php endif; ?>
                 <?php endforeach; ?>
             </nav>
-            <p class="clock">Busan <time data-clock datetime="<?= e($footerNow->format(DATE_ATOM)) ?>"><?= e($footerNow->format('H:i')) ?></time> KST</p>
         </div>
     </div>
 </footer>
