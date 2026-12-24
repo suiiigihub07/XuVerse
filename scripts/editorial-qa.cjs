@@ -173,7 +173,7 @@ async function layout(page, route, width) {
     assert.ok(result.documentWidth <= result.viewportWidth + 1, 'Horizontal document overflow at ' + route + ' ' + width);
     assert.deepEqual(result.outside, [], 'Elements outside viewport at ' + route + ' ' + width);
     // A large monitor, or a browser zoomed out to 33%, must not leave the page as a thin column.
-    // Home has no text column: its strip is drawn edge to edge, and alignAndFit covers it.
+    // Home has no text column: its row runs edge to edge, and alignAndFit covers it.
     assert.ok(route === '' || result.contentWidth >= result.viewportWidth * .6, 'Content fills too little of the window at ' + route + ' ' + width);
     return result;
 }
@@ -386,7 +386,7 @@ async function alignAndFit(page) {
             return {
                 nameSize: parseFloat(getComputedStyle(document.querySelector('.corner.is-name')).fontSize),
                 labelsInside: labels.length === 4 && labels.every(box => box.left >= 0 && box.top >= 0 && box.right <= innerWidth && box.bottom <= innerHeight),
-                drawn: document.querySelector('.stage').classList.contains('has-canvas'),
+                flowing: document.querySelector('.stage').classList.contains('is-flowing'),
                 firstCard: document.querySelector('.work').getBoundingClientRect().toJSON(),
                 overflow: document.documentElement.scrollWidth - innerWidth,
                 scrolls: document.documentElement.scrollHeight - innerHeight,
@@ -399,7 +399,7 @@ async function alignAndFit(page) {
         assert.ok(result.labelsInside, 'All four corner labels are in view: ' + width + '×' + height);
         assert.ok(result.overflow <= 0, 'No sideways overflow on Home: ' + width);
         if (width > 760) assert.ok(result.scrolls <= 0, 'Home is a single screen: ' + width + '×' + height);
-        else assert.ok(!result.drawn && result.firstCard.bottom < height, 'Phones show the first card whole: ' + width + '×' + height);
+        else assert.ok(!result.flowing && result.firstCard.bottom < height, 'Phones show the first card whole: ' + width + '×' + height);
         assert.equal(result.loadedFont, true);
         assert.equal(result.firstPartyFonts, true);
         const name = `first-viewport-${width}x${height}.png`;
@@ -427,7 +427,8 @@ async function verifyPdf(context, route, expectedHash) {
 
 async function largerText(page) {
     const targets = new Map([
-        ['', '.corner, .stage:not(.has-canvas) .work-title, .view-full a'],
+        // In the flowing row the cards beside the middle one run off the window on purpose, so only the middle title counts there.
+        ['', '.corner, .stage:not(.is-flowing) .work-title, .is-flowing li:nth-child(2) .work-title, .view-full a'],
         ['media', '.media-categories a']
     ]);
     for (const [route, selector] of targets) {
@@ -439,7 +440,7 @@ async function largerText(page) {
         try {
             for (const width of [320, 390, 768]) {
                 await page.setViewportSize({ width, height: 900 });
-                // Home swaps between drawn cards and plain ones as the window crosses the phone width.
+                // Home swaps between the flowing row and a stacked list as the window crosses the phone width.
                 await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
                 const clipped = await page.locator(selector).evaluateAll(elements => elements.filter(element => {
                     const bounds = element.getBoundingClientRect();

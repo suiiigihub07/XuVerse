@@ -12,7 +12,7 @@ $media = xuverse_published('media');
 
 $links = xuverse_content('links');
 
-/** One entry of the carousel. $focus is the part of the picture to keep when it is cropped to a card, in percent. */
+/** One entry of the strip. $focus is the part of the picture to keep when it is cropped to a card, in percent. */
 $work = fn ($item, $image, $kind, $path, $focus = 50) => [
     'title' => $item['title'], 'image' => $image, 'kind' => $kind, 'url' => xuverse_url($path . '/' . $item['slug']), 'focus' => $focus,
 ];
@@ -41,7 +41,7 @@ for ($round = 0; $round < max(array_map('count', $groups)); $round++) {
     }
     if ($round === 0) $groups = array_reverse($groups);
 }
-$essays = array_map(fn ($article) => ['title' => $article['title'], 'url' => xuverse_url('articles/' . $article['slug'])], $articles);
+$essays = array_map(fn ($article) => ['title' => $article['title'], 'kind' => 'Writing', 'url' => xuverse_url('articles/' . $article['slug'])], $articles);
 
 $pages = ['projects' => 'Projects', 'articles' => 'Writing', 'media' => 'Media', 'about' => 'About', 'resume' => 'Résumé', 'contact' => 'Contact'];
 $socials = ['github' => 'GitHub', 'linkedin' => 'LinkedIn', 'instagram' => 'Instagram', 'youtube' => 'YouTube'];
@@ -54,16 +54,15 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
 
     <a class="corner is-name" href="<?= e(xuverse_url('')) ?>"><?= e($copy['name']) ?></a>
     <a class="corner is-profile" href="<?= e(xuverse_url('about')) ?>" data-profile-open>Profile</a>
-    <nav class="corner is-views" aria-label="Views"><a href="#featured" data-view="featured" aria-current="true">Featured</a> <span aria-hidden="true">/</span> <a href="#full" data-view="full">Full</a></nav>
+    <nav class="corner is-views" aria-label="Views"><a href="#featured" data-view="featured" aria-current="true">Work</a> <span aria-hidden="true">/</span> <a href="#full" data-view="full">List</a></nav>
     <a class="corner is-contact" href="<?= e(xuverse_url('contact')) ?>">Contact</a>
 
     <section id="featured" class="view-featured" aria-label="Featured work">
-        <canvas class="stage-canvas" aria-hidden="true" hidden></canvas>
         <ul class="works">
             <?php foreach ($works as $i => $item): ?>
             <li>
-                <a class="work" href="<?= e($item['url']) ?>" data-work data-focus="<?= (int)$item['focus'] ?>"<?= $item['focus'] === 58 ? ' data-from-left' : '' ?>>
-                    <img class="focus-<?= (int)$item['focus'] ?>" src="<?= e(xuverse_asset($item['image'])) ?>" <?= xuverse_image_attributes($item['image']) ?> <?= xuverse_responsive_image_attributes($item['image'], '(max-width: 760px) 92vw, 1200px') ?> alt="" <?= $i < 3 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async">
+                <a class="work" href="<?= e($item['url']) ?>" draggable="false" data-work>
+                    <img class="focus-<?= (int)$item['focus'] ?>" src="<?= e(xuverse_asset($item['image'])) ?>" <?= xuverse_image_attributes($item['image']) ?> <?= xuverse_responsive_image_attributes($item['image'], '(max-width: 760px) 92vw, 1200px') ?> alt="" <?= $i < 3 ? 'fetchpriority="high"' : 'loading="lazy"' ?> decoding="async" draggable="false">
                     <span class="work-title"><?= e($item['title']) ?></span>
                     <span class="work-kind"><?= e($item['kind']) ?></span>
                 </a>
@@ -75,7 +74,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
     <section id="full" class="view-full" aria-label="Everything, by name">
         <ul>
             <?php foreach (array_merge($works, $essays) as $item): ?>
-            <li><a href="<?= e($item['url']) ?>"><?= e($item['title']) ?></a></li>
+            <li><a href="<?= e($item['url']) ?>"><?= e($item['title']) ?> <span><?= e($item['kind']) ?></span></a></li>
             <?php endforeach; ?>
         </ul>
     </section>
@@ -83,8 +82,7 @@ xuverse_public_start($site['home_title'], $copy['hero_intro']);
     <dialog class="profile" data-profile aria-label="Profile">
         <form method="dialog"><button class="corner is-profile">Close</button></form>
         <div class="profile-body">
-            <p class="profile-text"><?= e($copy['hero_headline']) ?> <?= e($copy['about']) ?></p>
-            <?php if (!empty($copy['current_focus'])): ?><p class="profile-now"><?= e($copy['current_focus']) ?></p><?php endif; ?>
+            <p class="profile-text"><?= e(preg_split('/(?<=\.)\s/', $copy['hero_headline'])[0]) ?></p>
             <ul class="profile-links">
                 <?php foreach ($pages as $path => $label): ?><li><a href="<?= e(xuverse_url($path)) ?>"><?= e($label) ?></a></li><?php endforeach; ?>
             </ul>
